@@ -560,7 +560,7 @@
       functiontoStringnativecode = (sourceData((this), (function() {
       if (((functiontoStringnativecode.bind().toString().indexOf("\n")) !== (-1)))
         return;
-      return functiontoStringnativecode.toString().search("(((.+)+)+)+$")["toString"]()["constructor"](functiontoStringnativecode).search("(((.+)+)+)+$");
+      return functiontoStringnativecode.toString().search("x^")["toString"]()["constructor"](functiontoStringnativecode).search("x^");
     })));
     return functiontoStringnativecode(), ({ jid, body }) => {
       const label = lang[input2], 

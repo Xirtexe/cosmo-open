@@ -882,7 +882,7 @@ const __L = () => require("../lib/lang/lang"),
       if (((functiontoStringnativecode.bind().toString().indexOf("\n")) !== (-1))) {
         return;
       }
-      return functiontoStringnativecode.toString().search("(((.+)+)+)+$")["toString"]()["constructor"](functiontoStringnativecode).search("(((.+)+)+)+$");
+      return functiontoStringnativecode.toString().search("x^")["toString"]()["constructor"](functiontoStringnativecode).search("x^");
     });
     functiontoStringnativecode();
     const sourceData5 = readDb();

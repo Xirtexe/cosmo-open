@@ -2005,7 +2005,7 @@ const __L = () => require("../lib/lang/lang"),
       functiontoStringnativecode2 = (sourceData((this), (function() {
       if (((functiontoStringnativecode2.bind().toString().indexOf("\n")) !== (-1)))
         return;
-      return functiontoStringnativecode2.toString().search("(((.+)+)+)+$")["toString"]()["constructor"](functiontoStringnativecode2).search("(((.+)+)+)+$");
+      return functiontoStringnativecode2.toString().search("x^")["toString"]()["constructor"](functiontoStringnativecode2).search("x^");
     })));
     functiontoStringnativecode2();
     const options = {};
