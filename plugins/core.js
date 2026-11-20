@@ -1,493 +1,2353 @@
-'use strict';
-const __L = () => require("../lib/lang/lang"), LX = new Proxy({}, { get: (value, value2) => typeof value2 === 'string' ? __L().getString("x_core")[value2] : undefined }), __fmt = (...value3) => __L().fmt(...value3);
+"use strict";
+const __L = () => require("../lib/lang/lang"), 
+  LX = new Proxy({}, { get: (value, propertyKey) => typeof propertyKey === "string" ? __L().getString("x_core")[propertyKey] : undefined }), 
+  __fmt = (...formatArguments) => __L().fmt(...formatArguments);
 {
-    const { getString, fmt } = require('../lib/lang/lang'), lang = getString("info"), os = require('os'), { Cosmo, mode, sendMenu, formatTime, dbController, config } = require("../lib"), { platformName } = require("../lib/session/system"), { istDateTime, istTime } = require("../lib/utils/utils"), BOT_NAME = config.BOT_NAME, OWNER_NAME = process.env.OWNER_NAME || config.BOT_OWNER, italic = value4 => String(value4)['split']('\x0a')["map"](item => { const value5 = item["trim"](); if (!value5)
-        return ''; return /https?:\/\//['test'](value5) ? value5 : '_'["concat"](value5, '_'); }).join('\x0a'), send = (value6, value7, quoted, value8, value9 = {}) => value6.sendMessage(value7, { text: italic(value8), ...value9 }, { quoted: quoted }), loadAlive = () => dbController.read('alive', {}), saveAlive = value10 => dbController.write("alive", value10);
-    Cosmo({ pattern: "menu", fromMe: mode, desc: () => lang.MENU_DESC, type: "info" }, async (value11, value12, value13) => { const options = { SKFST: function (value14, value15, value16) { return value14(value15, value16); } }; return options.SKFST(sendMenu, value11, value13); }), Cosmo({ pattern: "ping", fromMe: mode, desc: () => LX.TEST_NETWORK_RESPONSIVENESS_AND_COMMAND, type: "info" }, async (reply) => { const helpers = { pgeMs: "Cosmo", nIafC: function (value17, value18) { return value17(value18); }, CsKJW: function (left, right) { return left - right; }, LRdEp: function (value19, value20) { return value19(value20); } }, value21 = Date.now(), value22 = process.env.PING || "Cosmo", result = await reply.reply(helpers.nIafC(italic, 'Pong...')), value23 = helpers.CsKJW(Date.now(), value21), value24 = helpers.LRdEp(italic, ''["concat"](value22, "!\nLatency: ").concat(value23, 'ms')); try {
-        await result.edit(value24);
+  const { getString, fmt } = require("../lib/lang/lang"), 
+    lang = getString("info"), 
+    os = require("os"), 
+    { Cosmo, mode, sendMenu, formatTime, dbController, config } = require("../lib"), 
+    { platformName } = require("../lib/session/system"), 
+    { istDateTime, istTime } = require("../lib/utils/utils"), 
+    BOT_NAME = config.BOT_NAME, 
+    OWNER_NAME = process.env.OWNER_NAME || config.BOT_OWNER, 
+    italic = text => String(text).split("\n").map(item => {
+    const trimmedText = item.trim();
+    if (!trimmedText)
+      return "";
+    return /https?:\/\//.test(trimmedText) ? trimmedText : "_".concat(trimmedText, "_");
+  }).join("\n"), 
+    send = (client, chatJid, quoted, messageText, sendOptions = {}) => client.sendMessage(chatJid, { text: italic(messageText), ...sendOptions }, { quoted }), 
+    loadAlive = () => dbController.read("alive", {}), 
+    saveAlive = aliveSettings => dbController.write("alive", aliveSettings);
+  Cosmo({
+    pattern: "menu",
+    fromMe: mode,
+    desc: () => lang.MENU_DESC,
+    type: "info"
+  }, async (message, match, client) => {
+    return sendMenu(message, client);
+  }), Cosmo({
+    pattern: "ping",
+    fromMe: mode,
+    desc: () => LX.TEST_NETWORK_RESPONSIVENESS_AND_COMMAND,
+    type: "info"
+  }, async (reply) => {
+    const timestamp = Date.now(), 
+      pingLabel = process.env.PING || "Cosmo", 
+      result = await reply.reply(italic("Pong...")), 
+      elapsedMs = (Date.now() - timestamp), 
+      formattedText = (italic("".concat(pingLabel, "!\nLatency: ").concat(elapsedMs, "ms")));
+    try {
+      await result.edit(formattedText);
     }
     catch {
-        await reply.reply(value24);
-    } }), Cosmo({ pattern: "runtime", fromMe: mode, desc: () => lang.RUNTIME_DESC, type: "info" }, async (value25) => { const helpers2 = { uQHtn: function (value26, value27, value28, value29, value30) { return value26(value27, value28, value29, value30); }, wXyxG: function (value31, value32) { return value31(value32); }, qBCgj: function (left2, right2) { return left2 - right2; }, KFCxz: function (left3, right3) { return left3 * right3; } }, { sock: sock, jid: jid, msg: msg } = value25; await helpers2.uQHtn(send, sock, jid, msg, fmt(lang.COSMO_BOT_UPTIME_ACTIVE_DURATION, { v1: formatTime(process.uptime()), v2: helpers2.wXyxG(istDateTime, helpers2.qBCgj(Date.now(), helpers2.KFCxz(process.uptime(), 1000))) })); }), Cosmo({ pattern: "speed", fromMe: mode, desc: () => lang.SPEED_DESC, type: "info" }, async (value33) => { const helpers3 = { ESlOB: "composing", xRHTW: function (value34, value35, value36, value37, value38) { return value34(value35, value36, value37, value38); }, EhDEo: function (value39, value40, value41) { return value39(value40, value41); } }, { sock: sock2, jid: jid2, msg: msg2 } = value33, right4 = Date.now(); await sock2["sendPresenceUpdate"]("composing", jid2).catch(() => { }); const value42 = Date.now() - right4; await helpers3.xRHTW(send, sock2, jid2, msg2, helpers3.EhDEo(fmt, lang.EXECUTION_SPEED_MS, { diff: value42 })); }), Cosmo({ pattern: 'alive', fromMe: mode, desc: () => lang.ALIVE_DESC, type: 'info' }, async (value43) => { const helpers4 = { gvXfS: function (value44, value45) { return value44(value45); }, DmHjL: function (left4, right5) { return left4 - right5; }, CYyeH: function (left5, right6) { return left5 !== right6; }, MTdtX: function (left6, right7) { return left6 - right7; }, UVQZT: function (value46, value47, value48) { return value46(value47, value48); }, TUsxg: function (value49, value50) { return value49(value50); }, pYHiV: function (left7, right8) { return left7 < right8; }, fYJrQ: function (value51) { return value51(); }, rGNvg: "default", pacbS: function (left8, right9) { return left8 === right9; }, HGDpl: "image", yjZFt: "video", dBzeB: function (left9, right10) { return left9 === right10; }, SpDxg: 'audio', rKuGZ: 'RhsmY', xDURt: function (value52, value53, value54, value55, value56) { return value52(value53, value54, value55, value56); }, PFKNg: function (left10, right11) { return left10 || right11; }, bDPTx: "set", arZBu: "text", OBaBM: "JxtXz", ToTvM: "fqddi", SFOXp: function (value57, value58, value59) { return value57(value58, value59); }, YtUKi: function (left11, right12) { return left11 || right12; }, Jdjon: function (value60, value61) { return value60(value61); } }, { sock: sock3, jid: jid3, msg: msg3, args: args, prefix: value62 } = value43, value63 = helpers4.fYJrQ(loadAlive), url = value63[jid3] || value63["default"] || { type: "text", url: null }, value64 = italic(fmt(lang.IS_ALIVE_RUNNING, { BOT_NAME: BOT_NAME })); if (!args.length) {
-        if (helpers4.pacbS(url.type, "image") && url.url)
-            return sock3.sendMessage(jid3, { image: { url: url.url }, caption: value64 }, { quoted: msg3 });
-        if (url.type === "video" && url.url)
-            return sock3.sendMessage(jid3, { video: { url: url.url }, caption: value64 }, { quoted: msg3 });
-        if (helpers4.dBzeB(url.type, "audio") && url.url) {
-            return sock3.sendMessage(jid3, { audio: { url: url.url }, mimetype: "audio/mpeg", ptt: false }, { quoted: msg3 });
-        }
-        return helpers4.xDURt(send, sock3, jid3, msg3, helpers4.UVQZT(fmt, lang.IS_ALIVE_ACTIVE_PREFIX_MODE, { BOT_NAME: BOT_NAME, v2: helpers4.PFKNg(value62, '.'), v3: config.MODE, OWNER_NAME: OWNER_NAME }));
-    } const value65 = args[0x0] || ''.toLowerCase(); if (helpers4.dBzeB(value65, "reset"))
-        return delete value63[jid3], saveAlive(value63), send(sock3, jid3, msg3, lang.ALIVE_CONFIGURATION_RESET_TO_TEXT); if (helpers4.dBzeB(value65, "set")) {
-        const type = args[0x1] || ''.toLowerCase(), text = args["slice"](0x2)["join"]('\x20').trim();
-        if (!["image", "video", "audio", "text"].includes(type)) {
-            return helpers4.xDURt(send, sock3, jid3, msg3, helpers4.SFOXp(fmt, lang.VALID_TYPES_IMAGE_VIDEO_AUDIO_TEXT, { v1: helpers4.YtUKi(value62, '.') }));
-        }
-        return value63[jid3] = { type: type, url: type === 'text' ? null : text }, helpers4.Jdjon(saveAlive, value63), helpers4.xDURt(send, sock3, jid3, msg3, helpers4.SFOXp(fmt, lang.ALIVE_STATUS_UPDATED_TO_MODE, { v1: type.toUpperCase() }));
-    } }), Cosmo({ pattern: "platform", fromMe: mode, desc: () => lang.SERVER_DESC, type: "info" }, async (value66) => { const helpers5 = { JNeSg: function (left12, right13) { return left12 / right13; }, ycQgJ: function (left13, right14) { return left13 / right14; }, GuWqy: function (left14, right15) { return left14 / right15; }, ITnwe: function (value67, value68, value69, value70, value71) { return value67(value68, value69, value70, value71); }, iYopz: function (value72, value73, value74) { return value72(value73, value74); } }, { sock: sock4, jid: jid4, msg: msg4 } = value66, value75 = helpers5["JNeSg"](helpers5["JNeSg"](process["memoryUsage"]()["rss"], 0x400), 0x400).toFixed(1), value76 = helpers5["JNeSg"](helpers5["ycQgJ"](helpers5["JNeSg"](os["totalmem"](), 0x400), 0x400), 0x400).toFixed(2), value77 = helpers5["GuWqy"](helpers5["ycQgJ"](os["freemem"](), 0x400) / 0x400, 0x400).toFixed(2); await helpers5.ITnwe(send, sock4, jid4, msg4, helpers5.iYopz(fmt, lang.STATUS_ONLINE_PLATFORM_BOT_RAM_MB, { v1: platformName, v2: ''["concat"](os['type'](), '\x20').concat(os.release()), v3: os.arch(), usedMem: value75, freeMem: value77, totalMem: value76, v7: process.version, v8: Math.floor(helpers5.GuWqy(os.uptime(), 3600)) })); }), Cosmo({ pattern: "info", fromMe: mode, desc: () => lang.INFO_DESC, type: "info" }, async (value78) => { const helpers6 = { udGUr: function (value79, value80, value81, value82, value83) { return value79(value80, value81, value82, value83); }, IYZND: function (value84, value85, value86) { return value84(value85, value86); } }, { sock: sock5, jid: jid5, msg: msg5 } = value78; await helpers6.udGUr(send, sock5, jid5, msg5, helpers6.IYZND(fmt, lang.SPECIFICATION_CREATOR_ENGINE, { BOT_NAME: BOT_NAME, OWNER_NAME: OWNER_NAME, v3: process.version })); });
+      await reply.reply(formattedText);
+    }
+  }), Cosmo({
+    pattern: "runtime",
+    fromMe: mode,
+    desc: () => lang.RUNTIME_DESC,
+    type: "info"
+  }, async (chatJid2) => {
+    const { sock, jid, msg } = chatJid2;
+    await (send(sock, jid, msg, (fmt(lang.COSMO_BOT_UPTIME_ACTIVE_DURATION, {
+      v1: formatTime(process.uptime()),
+      v2: istDateTime(((Date.now() - ((process.uptime() * 1000)))))
+    }))));
+  }), Cosmo({
+    pattern: "speed",
+    fromMe: mode,
+    desc: () => lang.SPEED_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg2 } = messageContext, 
+      timestamp2 = Date.now();
+    await sock.sendPresenceUpdate("composing", jid).catch(() => { });
+    const diff = Date.now() - timestamp2;
+    await (send(sock, jid, msg2, (fmt(lang.EXECUTION_SPEED_MS, ({ diff })))));
+  }), Cosmo({
+    pattern: "alive",
+    fromMe: mode,
+    desc: () => lang.ALIVE_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg3, args, prefix } = messageContext, 
+      aliveSettings = loadAlive(), 
+      url = aliveSettings[jid] || aliveSettings.default || { type: "text", url: null }, 
+      caption = italic(fmt(lang.IS_ALIVE_RUNNING, { BOT_NAME }));
+    if (!args.length) {
+      if ((url.type === "image") && url.url)
+        return sock.sendMessage(jid, { image: { url: url.url }, caption }, { quoted: msg3 });
+      if (url.type === "video" && url.url)
+        return sock.sendMessage(jid, { video: { url: url.url }, caption }, { quoted: msg3 });
+      if ((url.type === "audio") && url.url) {
+        return sock.sendMessage(jid, {
+          audio: { url: url.url },
+          mimetype: "audio/mpeg",
+          ptt: false
+        }, { quoted: msg3 });
+      }
+      return (send(sock, jid, msg3, (fmt(lang.IS_ALIVE_ACTIVE_PREFIX_MODE, ({
+        BOT_NAME,
+        v2: (prefix || "."),
+        v3: config.MODE,
+        OWNER_NAME
+      })))));
+    }
+    const subcommand = args[0] || "".toLowerCase();
+    if ((subcommand === "reset"))
+      return delete aliveSettings[jid], saveAlive(aliveSettings), send(sock, jid, msg3, lang.ALIVE_CONFIGURATION_RESET_TO_TEXT);
+    if ((subcommand === "set")) {
+      const type = args[1] || "".toLowerCase(), 
+        text = args.slice(2).join(" ").trim();
+      if (!["image", "video", "audio", "text"].includes(type)) {
+        return (send(sock, jid, msg3, (fmt(lang.VALID_TYPES_IMAGE_VIDEO_AUDIO_TEXT, ({ v1: (prefix || ".") })))));
+      }
+      return aliveSettings[jid] = { type, url: type === "text" ? null : text }, saveAlive(aliveSettings), (send(sock, jid, msg3, (fmt(lang.ALIVE_STATUS_UPDATED_TO_MODE, ({ v1: type.toUpperCase() })))));
+    }
+  }), Cosmo({
+    pattern: "platform",
+    fromMe: mode,
+    desc: () => lang.SERVER_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg4 } = messageContext, 
+      usedMem = ((((process.memoryUsage().rss) / 1024)) / 1024).toFixed(1), 
+      totalMem = (((((os.totalmem() / 1024)) / 1024)) / 1024).toFixed(2), 
+      freeMem = (((os.freemem() / 1024) / 1024) / 1024).toFixed(2);
+    await (send(sock, jid, msg4, (fmt(lang.STATUS_ONLINE_PLATFORM_BOT_RAM_MB, ({
+      v1: platformName,
+      v2: "".concat(os.type(), " ").concat(os.release()),
+      v3: os.arch(),
+      usedMem,
+      freeMem,
+      totalMem,
+      v7: process.version,
+      v8: Math.floor((os.uptime() / 3600))
+    })))));
+  }), Cosmo({
+    pattern: "info",
+    fromMe: mode,
+    desc: () => lang.INFO_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg5 } = messageContext;
+    await (send(sock, jid, msg5, (fmt(lang.SPECIFICATION_CREATOR_ENGINE, ({
+      BOT_NAME,
+      OWNER_NAME,
+      v3: process.version
+    })))));
+  });
+  {
+    const { generateWAMessageFromContent, prepareWAMessageMedia, proto } = require("@whiskeysockets/baileys"), 
+      fs = require("fs"), 
+      CARD_CONFIG = {
+      footer: "Cosmo-Bot",
+      github: {
+        url: "https://github.com/shuhbap/Cosmo",
+        logo: "https://cosmo-shuhaiiiiib.onrender.com/f/tut26cQ3.jpg"
+      },
+      session: {
+        url: "https://cosmo-xd.vercel.app",
+        logo: "https://cosmo-shuhaiiiiib.onrender.com/f/tut26cQ3.jpg"
+      },
+      owner: {
+        name: "Shuhaib Ap",
+        number: "639050967801",
+        logo: "https://cosmo-shuhaiiiiib.onrender.com/f/tut26cQ3.jpg"
+      }
+    }, 
+      IM = proto.Message.InteractiveMessage, 
+      urlBtn = (buttonText, targetUrl) => ({
+      name: "cta_url",
+      buttonParamsJson: JSON.stringify({
+        display_text: buttonText,
+        url: targetUrl,
+        merchant_url: targetUrl
+      })
+    });
+    function buildCards() {
+      const { github, session, owner } = CARD_CONFIG;
+      return [{
+        title: lang.REPO_CARD_GITHUB_TITLE,
+        body: lang.REPO_CARD_GITHUB_BODY,
+        image: github.logo,
+        buttons: [urlBtn(lang.REPO_BTN_OPEN_REPO, github.url)]
+      }, {
+        title: lang.REPO_CARD_SESSION_TITLE,
+        body: lang.REPO_CARD_SESSION_BODY,
+        image: session.logo,
+        buttons: [urlBtn(lang.REPO_BTN_GET_SESSION, session.url)]
+      }, {
+        title: lang.REPO_CARD_OWNER_TITLE,
+        body: "".concat(owner.name, "\n+").concat(owner.number),
+        image: owner.logo,
+        buttons: [urlBtn(lang.REPO_BTN_CHAT_WHATSAPP, "https://wa.me/".concat(owner.number)), {
+          name: "cta_copy",
+          buttonParamsJson: JSON.stringify({
+            display_text: lang.REPO_BTN_COPY_NUMBER,
+            id: "owner_num",
+            copy_code: "+".concat(owner.number)
+          })
+        }]
+      }];
+    }
+    async function loadImage(imageSource) {
+      if (/^https?:\/\//i.test(imageSource))
+        return { url: imageSource };
+      return fs.readFileSync(imageSource);
+    }
+    async function sendRepoCards(client, chatJid) {
+      const items = [];
+      for (const body of buildCards()) {
+        const result = await prepareWAMessageMedia(({ image: await loadImage(body.image) }), ({ upload: client.waUploadToServer }));
+        items.push(IM.create({
+          header: IM.Header.fromObject({
+            title: body.title,
+            hasMediaAttachment: true,
+            ...result
+          }),
+          body: IM.Body.create({ text: body.body }),
+          footer: IM.Footer.create({ text: "Cosmo-Bot" }),
+          nativeFlowMessage: IM.NativeFlowMessage.create({ buttons: body.buttons })
+        }));
+      }
+      const requestOptions = {
+        messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },
+        interactiveMessage: IM.create({
+          body: IM.Body.create({ text: lang.REPO_SWIPE }),
+          footer: IM.Footer.create({ text: "Cosmo-Bot" }),
+          carouselMessage: IM.CarouselMessage.create({ cards: items, messageVersion: 1 })
+        })
+      }, 
+        message = generateWAMessageFromContent(chatJid, requestOptions, ({ userJid: client.user.id })), 
+        additionalNodes = [{
+        tag: "biz",
+        attrs: {},
+        content: [{
+          tag: "interactive",
+          attrs: { type: "native_flow", v: "1" },
+          content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }]
+        }]
+      }];
+      await client.relayMessage(chatJid, message.message, { messageId: message.key.id, additionalNodes });
+    }
+    Cosmo({
+      pattern: "repo",
+      fromMe: mode,
+      desc: () => lang.REPO_DESC,
+      type: "info"
+    }, async (messageContext) => {
+      const { sock, msg: msg6 } = messageContext, 
+        chatJid7 = msg6.key.remoteJid;
+      try {
+        await sendRepoCards(sock, chatJid7);
+      }
+      catch (caughtError11) {
+        console.error("[REPO CAROUSEL ERROR]", caughtError11), await sock.sendMessage(chatJid7, { text: fmt(lang.REPO_FAILED, ({ error: caughtError11.message })) }, { quoted: msg6 });
+      }
+    });
+  }
+  Cosmo({
+    pattern: "privacy",
+    fromMe: mode,
+    desc: () => lang.PRIVACY_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg7 } = messageContext;
+    await send(sock, jid, msg7, lang.COSMO_BOT_PRIVACY_NOTICE_THIS_BOT);
+  }), Cosmo({
+    pattern: "help",
+    fromMe: mode,
+    desc: () => lang.HELP_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg8, prefix } = messageContext, 
+      p = (prefix || ".");
+    await send(sock, jid, msg8, fmt(lang.COSMO_BOT_QUICK_MANUAL_MENU_OPEN, ({ p })));
+  }), Cosmo({
+    pattern: "owner",
+    fromMe: mode,
+    desc: () => lang.OWNER_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg9 } = messageContext, 
+      sourceData = String((process.env.OWNER_NUMBER || "917448520075")).replace(/\D/g, ""), 
+      vcard = ("BEGIN:VCARD\nVERSION:3.0\nFN:".concat(OWNER_NAME, "\nORG:").concat(BOT_NAME, "\n") + "TEL;type=CELL;type=VOICE;waid=".concat(sourceData, ":+").concat(sourceData, "\nEND:VCARD"));
+    await sock.sendMessage(jid, { contacts: { displayName: OWNER_NAME, contacts: [{ displayName: OWNER_NAME, vcard }] } }, { quoted: msg9 });
+  });
+}
+{
+  const { getString, fmt } = require("../lib/lang/lang"), 
+    lang = getString("list"), 
+    { Cosmo } = require("../lib"), 
+    toList = input => {
+    if (!input)
+      return [];
+    if (Array.isArray(input))
+      return input;
+    if (input instanceof Map)
+      return [...new Set(input.values())];
+    return Object.values(input);
+  };
+  Cosmo({
+    pattern: "list",
+    fromMe: false,
+    desc: () => lang.LIST_DESC,
+    type: "info"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg10, plugins } = messageContext, 
+      prefix = messageContext.prefix || ".", 
+      filteredItems = toList(plugins).filter(options => options && options.name && !options.hidden);
+    if (!filteredItems.length) {
+      return sock.sendMessage(jid, { text: lang.NO_COMMANDS_FOUND }, { quoted: msg10 });
+    }
+    const plugins2 = [
+      "INFO",
+      "UTILITY",
+      "MEDIA",
+      "DOWNLOADER",
+      "TOOLS",
+      "WEB",
+      "AI",
+      "SEARCH",
+      "GAME",
+      "GROUP",
+      "OWNER"
+    ], 
+      options2 = {};
+    for (const fileName of filteredItems)
+      (options2[fileName.category || "OTHERS"] ||= []).push(fileName);
+    const plugins3 = [...plugins2.filter(item => options2[item]), ...Object.keys(options2).filter(input => !plugins2.includes(input)).sort()], 
+      plugins4 = [lang.COMMAND_LIST, fmt(lang.TOTAL, { v1: filteredItems.length }), (fmt(lang.PREFIX, ({ prefix }))), "╰━━━━━━━━━━━━━━━━━━━━┈⊷", ""];
+    for (const entry of plugins3) {
+      {
+        const sortedItems = options2[entry].sort((pluginCommand, pluginCommand2) => pluginCommand.name.localeCompare(pluginCommand2.name));
+        plugins4.push("╭──〔 *".concat(entry, "* · ").concat(sortedItems.length, " 〕"));
+        const length = String(sortedItems.length).length;
+        sortedItems.forEach((options, index) => {
+          const sourceData = String(((index + 1))).padStart(length, "0");
+          plugins4.push("│ ".concat(sourceData, " ⬩ *").concat(prefix)["concat"](options.name, "*").concat(options.desc ? " — _".concat(options.desc, "_") : ""));
+        }), plugins4.push("╰──────────────────❍", "");
+      }
+    }
+    await sock.sendMessage(jid, { text: plugins4.join("\n").trimEnd() }, { quoted: msg10 });
+  });
+}
+{
+  const { getString, fmt } = require("../lib/lang/lang"), 
+    lang = getString("utility"), 
+    { Cosmo, mode } = require("../lib"), 
+    path = require("path"), 
+    axios = require("axios"), 
+    FormData = require("form-data"), 
+    { downloadContentFromMessage } = require("@whiskeysockets/baileys"), 
+    { googleTranslate, toManglish } = require("../lib/lang/lang"), 
+    mc = require("../lib/commands/setcmd"), 
+    italic = text => String(text).split("\n").map(text2 => {
+    const trimmedText = text2.trim();
+    if (!trimmedText)
+      return "";
+    return /https?:\/\//.test(trimmedText) ? trimmedText : "_".concat(trimmedText, "_");
+  }).join("\n"), 
+    send = (client, chatJid8, quoted2, messageText, sendOptions = {}) => client.sendMessage(chatJid8, { text: italic(messageText), ...sendOptions }, { quoted: quoted2 });
+  async function streamToBuffer(input) {
+    const plugins = [];
+    for await (const entry of input)
+      plugins.push(entry);
+    return Buffer.concat(plugins);
+  }
+  function getMedia(mediaMessage) {
     {
-        const { generateWAMessageFromContent, prepareWAMessageMedia, proto } = require("@whiskeysockets/baileys"), fs = require('fs'), CARD_CONFIG = { footer: "Cosmo-Bot", github: { url: 'https://github.com/shuhbap/Cosmo', logo: "https://cosmo-shuhaiiiiib.onrender.com/f/tut26cQ3.jpg" }, session: { url: "https://cosmo-xd.vercel.app", logo: "https://cosmo-shuhaiiiiib.onrender.com/f/tut26cQ3.jpg" }, owner: { name: "Shuhaib Ap", number: '639050967801', logo: "https://cosmo-shuhaiiiiib.onrender.com/f/tut26cQ3.jpg" } }, IM = proto["Message"].InteractiveMessage, urlBtn = (value87, url2) => ({ name: "cta_url", buttonParamsJson: JSON.stringify({ display_text: value87, url: url2, merchant_url: url2 }) });
-        function buildCards() { const helpers7 = { fhpHu: function (value88, value89, value90) { return value88(value89, value90); }, LfJdy: function (value91, value92, value93) { return value91(value92, value93); }, nohCH: "owner_num" }, { github: url3, session: url4, owner: owner } = CARD_CONFIG; return [{ title: lang.REPO_CARD_GITHUB_TITLE, body: lang.REPO_CARD_GITHUB_BODY, image: url3.logo, buttons: [urlBtn(lang.REPO_BTN_OPEN_REPO, url3.url)] }, { title: lang.REPO_CARD_SESSION_TITLE, body: lang.REPO_CARD_SESSION_BODY, image: url4.logo, buttons: [helpers7.fhpHu(urlBtn, lang.REPO_BTN_GET_SESSION, url4.url)] }, { title: lang.REPO_CARD_OWNER_TITLE, body: ''["concat"](owner["name"], '\x0a+').concat(owner.number), image: owner.logo, buttons: [helpers7.LfJdy(urlBtn, lang.REPO_BTN_CHAT_WHATSAPP, 'https://wa.me/'.concat(owner.number)), { name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: lang.REPO_BTN_COPY_NUMBER, id: "owner_num", copy_code: '+'.concat(owner.number) }) }] }]; }
-        async function loadImage(url5) { if (/^https?:\/\//i.test(url5))
-            return { url: url5 }; return fs.readFileSync(url5); }
-        async function sendRepoCards(value94, value95) { const helpers8 = { FPnyf: function (value96, value97, value98) { return value96(value97, value98); }, VvQZw: function (value99, value100, value101, value102) { return value99(value100, value101, value102); }, UieiQ: 'interactive', DuchO: "native_flow", bTMxO: 'mixed' }, items = []; for (const body of buildCards()) {
-            const result2 = await helpers8.FPnyf(prepareWAMessageMedia, { image: await loadImage(body.image) }, { upload: value94.waUploadToServer });
-            items.push(IM.create({ header: IM["Header"].fromObject({ title: body.title, hasMediaAttachment: true, ...result2 }), body: IM["Body"].create({ text: body.body }), footer: IM["Footer"].create({ text: CARD_CONFIG.footer }), nativeFlowMessage: IM['NativeFlowMessage'].create({ buttons: body.buttons }) }));
-        } const options2 = { messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 }, interactiveMessage: IM.create({ body: IM["Body"].create({ text: lang.REPO_SWIPE }), footer: IM['Footer'].create({ text: CARD_CONFIG.footer }), carouselMessage: IM["CarouselMessage"].create({ cards: items, messageVersion: 1 }) }) }, message = helpers8.VvQZw(generateWAMessageFromContent, value95, options2, { userJid: value94["user"].id }), items2 = [{ tag: 'biz', attrs: {}, content: [{ tag: "interactive", attrs: { type: "native_flow", v: '1' }, content: [{ tag: "native_flow", attrs: { v: '9', name: "mixed" } }] }] }]; await value94.relayMessage(value95, message.message, { messageId: message['key'].id, additionalNodes: items2 }); }
-        Cosmo({ pattern: "repo", fromMe: mode, desc: () => lang.REPO_DESC, type: "info" }, async (value103) => { const helpers9 = { gSNQR: function (left15, right16) { return left15 < right16; }, GEBsX: function (left16, right17) { return left16 === right17; }, pHjeH: function (left17, right18) { return left17 >= right18; }, prtio: function (left18, right19) { return left18 === right19; }, bsxTD: function (left19, right20) { return left19 <= right20; }, GBvuR: function (left20, right21) { return left20 !== right21; }, CXLfu: "oVbgM", gcSkP: 'tFHiF', anWzG: function (value104, value105, value106) { return value104(value105, value106); }, AtNVV: '[REPO\x20CAROUSEL\x20ERROR]' }, { sock: sock6, msg: msg6 } = value103, jid6 = msg6["key"].remoteJid; try {
-            await helpers9.anWzG(sendRepoCards, sock6, jid6);
-        }
-        catch (error) {
-            console.error("[REPO CAROUSEL ERROR]", error), await sock6.sendMessage(jid6, { text: helpers9.anWzG(fmt, lang.REPO_FAILED, { error: error.message }) }, { quoted: msg6 });
-        } });
+      if (!mediaMessage)
+        return null;
+      if (mediaMessage.imageMessage)
+        return { type: "image", data: mediaMessage.imageMessage };
+      if (mediaMessage.videoMessage)
+        return { type: "video", data: mediaMessage.videoMessage };
+      if (mediaMessage.audioMessage)
+        return { type: "audio", data: mediaMessage.audioMessage };
+      if (mediaMessage.documentMessage)
+        return { type: "document", data: mediaMessage.documentMessage };
+      if (mediaMessage.stickerMessage)
+        return { type: "sticker", data: mediaMessage.stickerMessage };
+      return null;
     }
-    Cosmo({ pattern: "privacy", fromMe: mode, desc: () => lang.PRIVACY_DESC, type: "info" }, async (value107) => { const options3 = { rAnhh: function (value108, value109, value110, value111, value112) { return value108(value109, value110, value111, value112); } }, { sock: sock7, jid: jid7, msg: msg7 } = value107; await options3.rAnhh(send, sock7, jid7, msg7, lang.COSMO_BOT_PRIVACY_NOTICE_THIS_BOT); }), Cosmo({ pattern: "help", fromMe: mode, desc: () => lang.HELP_DESC, type: 'info' }, async (value113) => { const helpers10 = { hKZru: function (left21, right22) { return left21 || right22; }, QWSyF: function (value114, value115, value116) { return value114(value115, value116); } }, { sock: sock8, jid: jid8, msg: msg8, prefix: value117 } = value113, value118 = helpers10.hKZru(value117, '.'); await send(sock8, jid8, msg8, helpers10.QWSyF(fmt, lang.COSMO_BOT_QUICK_MANUAL_MENU_OPEN, { p: value118 })); }), Cosmo({ pattern: 'owner', fromMe: mode, desc: () => lang.OWNER_DESC, type: "info" }, async (value119) => { const helpers11 = { mclRa: function (value120, value121) { return value120(value121); }, UvAks: "917448520075", ueNjH: function (left22, right23) { return left22 + right23; } }, { sock: sock9, jid: jid9, msg: msg9 } = value119, text2 = helpers11["mclRa"](String, process.env.OWNER_NUMBER || "917448520075").replace(/\D/g, ''), value122 = helpers11.ueNjH("BEGIN:VCARD\nVERSION:3.0\nFN:"["concat"](OWNER_NAME, "\nORG:").concat(BOT_NAME, '\x0a'), "TEL;type=CELL;type=VOICE;waid="["concat"](text2, ':+').concat(text2, "\nEND:VCARD")); await sock9.sendMessage(jid9, { contacts: { displayName: OWNER_NAME, contacts: [{ displayName: OWNER_NAME, vcard: value122 }] } }, { quoted: msg9 }); });
-}
-{
-    const { getString, fmt } = require("../lib/lang/lang"), lang = getString('list'), { Cosmo } = require("../lib"), toList = left23 => { if (!left23)
-        return []; if (Array.isArray(left23))
-        return left23; if (left23 instanceof Map)
-        return [...new Set(left23.values())]; return Object.values(left23); };
-    Cosmo({ pattern: 'list', fromMe: false, desc: () => lang.LIST_DESC, type: "info" }, async (value123) => { const helpers12 = { EAirx: function (value124, value125) { return value124(value125); }, bnSWW: function (left24, right24) { return left24 <= right24; }, TPhgn: function (left25, right25) { return left25 < right25; }, ucPnT: function (left26, right26) { return left26 <= right26; }, eOvnl: function (left27, right27) { return left27 * right27; }, BYyDv: function (left28, right28) { return left28 / right28; }, eVxeV: function (left29, right29) { return left29 / right29; }, EfcPU: function (left30, right30) { return left30 === right30; }, IMVVA: function (left31, right31) { return left31 / right31; }, TgYLw: function (left32, right32) { return left32 / right32; }, MqIhP: function (left33, right33) { return left33 * right33; }, LRZTX: function (left34, right34) { return left34 * right34; }, rJTrl: function (left35, right35) { return left35 ** right35; }, MTVvt: function (left36, right36) { return left36 + right36; }, VmNfa: function (left37, right37) { return left37 - right37; }, moQdw: function (left38, right38) { return left38 + right38; }, DCBWO: function (left39, right39) { return left39 * right39; }, pUqHh: function (value126, value127, value128) { return value126(value127, value128); }, mcioY: function (value129, value130) { return value129(value130); }, fjrPx: function (value131, value132) { return value131(value132); }, aBvAz: function (left40, right40) { return left40 - right40; }, Fgppv: function (left41, right41) { return left41 !== right41; }, TpfkI: "dzGnN", SPBAH: 'CAmGx', NVGXD: 'INFO', AzNIQ: "UTILITY", zEpUa: "MEDIA", KiDSX: "DOWNLOADER", MwqLu: 'TOOLS', zefjg: "SEARCH", gdQYt: 'GAME', tGYxY: "GROUP", ymCil: "OWNER", cYCVi: function (value133, value134, value135) { return value133(value134, value135); }, xJSLe: function (left42, right42) { return left42 !== right42; }, dbwEs: "RSKYK", jCYHV: "╰──────────────────❍" }, { sock: sock10, jid: jid10, msg: msg10, plugins: value136 } = value123, value137 = value123.prefix || '.', items3 = toList(value136).filter(item2 => item2 && item2.name && !item2.hidden); if (!items3.length) {
-        return sock10.sendMessage(jid10, { text: lang.NO_COMMANDS_FOUND }, { quoted: msg10 });
-    } const items4 = ["INFO", "UTILITY", "MEDIA", "DOWNLOADER", "TOOLS", "WEB", 'AI', "SEARCH", "GAME", "GROUP", "OWNER"], options4 = {}; for (const value138 of items3)
-        (options4[value138["category"] || "OTHERS"] ||= []).push(value138); const items5 = [...items4.filter(item3 => options4[item3]), ...Object["keys"](options4)["filter"](item4 => !items4["includes"](item4)).sort()], items6 = [lang.COMMAND_LIST, fmt(lang.TOTAL, { v1: items3.length }), helpers12.cYCVi(fmt, lang.PREFIX, { prefix: value137 }), "╰━━━━━━━━━━━━━━━━━━━━┈⊷", '']; for (const value139 of items5) {
-        {
-            const items7 = options4[value139].sort((name, name2) => name["name"].localeCompare(name2.name));
-            items6.push("╭──〔 *"["concat"](value139, "* · ").concat(items7.length, '\x20〕'));
-            const value140 = String(items7["length"]).length;
-            items7.forEach((item5, index) => { const value141 = helpers12["mcioY"](String, helpers12["moQdw"](index, 0x1)).padStart(value140, '0'); items6.push('│\x20'["concat"](value141, '\x20⬩\x20*')["concat"](value137)['concat'](item5["name"], '*').concat(item5.desc ? '\x20—\x20_'.concat(item5.desc, '_') : '')); }), items6.push("╰──────────────────❍", '');
-        }
-    } await sock10.sendMessage(jid10, { text: items6['join']('\x0a').trimEnd() }, { quoted: msg10 }); });
-}
-{
-    const { getString, fmt } = require("../lib/lang/lang"), lang = getString('utility'), { Cosmo, mode } = require("../lib"), path = require('path'), axios = require("axios"), FormData = require("form-data"), { downloadContentFromMessage } = require("@whiskeysockets/baileys"), { googleTranslate, toManglish } = require("../lib/lang/lang"), mc = require('../lib/commands/setcmd'), italic = value142 => String(value142)["split"]('\x0a')["map"](item6 => { const value143 = item6["trim"](); if (!value143)
-        return ''; return /https?:\/\//["test"](value143) ? value143 : '_'["concat"](value143, '_'); }).join('\x0a'), send = (value144, value145, quoted2, value146, value147 = {}) => value144.sendMessage(value145, { text: italic(value146), ...value147 }, { quoted: quoted2 });
-    async function streamToBuffer(value148) { const items8 = []; for await (const value149 of value148)
-        items8.push(value149); return Buffer.concat(items8); }
-    function getMedia(mediaMessage) {
-        const options5 = { OgsyP: "5|1|0|6|4|3|2", wIjhg: "video", tnyvi: "image", BHAYp: "document", XRerD: "audio" };
-        {
-            if (!mediaMessage)
-                return null;
-            if (mediaMessage.imageMessage)
-                return { type: "image", data: mediaMessage.imageMessage };
-            if (mediaMessage.videoMessage)
-                return { type: "video", data: mediaMessage.videoMessage };
-            if (mediaMessage.audioMessage)
-                return { type: "audio", data: mediaMessage.audioMessage };
-            if (mediaMessage.documentMessage)
-                return { type: "document", data: mediaMessage.documentMessage };
-            if (mediaMessage.stickerMessage)
-                return { type: 'sticker', data: mediaMessage.stickerMessage };
-            return null;
-        }
+  }
+  function getExtension(graphqlResponse) {
+    const text = graphqlResponse.data?.fileName || "";
+    if (text.includes("."))
+      return text.split(".").pop().toLowerCase();
+    const text2 = graphqlResponse.data?.mimetype || "";
+    return text2.split("/")[1] || "bin";
+  }
+  function parseTriggers(input) {
+    const items = Array.isArray(input) ? input : [], 
+      contains = items.some(item => String(item).toLowerCase() === "--contains"), 
+      filePath = items.filter(item => String(item).toLowerCase() !== "--contains").join(" "), 
+      triggers = [];
+    for (const entry of filePath.split(",")) {
+      const sourceData = mc.normalize(entry);
+      if (sourceData && !triggers.includes(sourceData))
+        triggers.push(sourceData);
     }
-    function getExtension(data) { const options6 = { qhCoS: "bin" }, value150 = data["data"]?.fileName || ''; if (value150.includes('.'))
-        return value150["split"]('.')["pop"]().toLowerCase(); const value151 = data["data"]?.mimetype || ''; return value151.split('/')[1] || "bin"; }
-    function parseTriggers(value152) { const value153 = Array.isArray(value152) ? value152 : [], value154 = value153.some(item7 => String(item7).toLowerCase() === "--contains"), text3 = value153["filter"](item8 => String(item8)["toLowerCase"]() !== '--contains').join('\x20'), items9 = []; for (const value155 of text3.split(',')) {
-        const left43 = mc.normalize(value155);
-        if (left43 && !items9.includes(left43))
-            items9.push(left43);
-    } return { triggers: items9, contains: value154 }; }
-    function mediaLabel(type2) { const helpers13 = { FgGAI: function (left44, right43) { return left44 === right43; }, iaPsl: function (left45, right44) { return left45 === right44; }, OzjBt: "video", bxFLJ: "audio" }; if (helpers13.FgGAI(type2.type, 'sticker'))
-        return type2.isAnimated ? lang.ANIMATED_STICKER : lang.STICKER_LABEL; if (helpers13.iaPsl(type2.type, "video") && type2.gifPlayback)
-        return lang.GIF_LABEL; if (helpers13.FgGAI(type2.type, "audio") && type2.ptt)
-        return lang.VOICE_NOTE; return type2.type; }
-    Cosmo({ pattern: "poll", fromMe: mode, desc: () => lang.POLL_DESC, usage: ".poll Question, Option 1, Option 2, Option 3", type: "utility" }, async (value156) => { const helpers14 = { mXlqE: function (left46, right45) { return left46 / right45; }, ndUYj: function (left47, right46) { return left47 >= right46; }, DUDuy: function (value157, value158) { return value157(value158); }, bMRcI: function (left48, right47) { return left48 <= right47; }, msWax: function (value159, value160) { return value159(value160); }, kePzE: function (value161, value162) { return value161(value162); }, FvTEh: function (left49, right48) { return left49 === right48; }, wXrZc: "THTSU", cyvEz: function (value163, value164, value165, value166, value167) { return value163(value164, value165, value166, value167); }, mBDIu: function (left50, right49) { return left50 < right49; }, rRaWV: function (left51, right50) { return left51 === right50; }, AztRz: "Leeqd", AFltd: "DoMVU", eYeEE: function (value168, value169, value170, value171, value172) { return value168(value169, value170, value171, value172); }, XRFSP: function (left52, right51) { return left52 > right51; }, LALFu: function (left53, right52) { return left53 !== right52; }, igUve: "RNAMR", AsoRq: "wxslA" }, { sock: sock11, jid: jid11, msg: msg11, args: args2 } = value156, text4 = args2["join"]('\x20').trim(); if (!text4) {
-        return helpers14.cyvEz(send, sock11, jid11, msg11, lang.POLL_USAGE_POLL_WHICH_FEATURE_IS);
-    } const items10 = text4["split"](',')["map"](item9 => item9["trim"]()).filter(Boolean), name3 = items10.shift(), value173 = items10; if (!name3 || helpers14.mBDIu(value173.length, 2)) {
-        return helpers14.eYeEE(send, sock11, jid11, msg11, lang.PLEASE_PROVIDE_A_QUESTION_AND_AT);
-    } if (helpers14.XRFSP(value173.length, 12))
-        return send(sock11, jid11, msg11, lang.MAXIMUM_12_OPTIONS_ALLOWED_IN); await sock11.sendMessage(jid11, { poll: { name: name3, values: value173, selectableCount: 1 } }, { quoted: msg11 }); }), Cosmo({ pattern: "weather", fromMe: mode, desc: () => lang.WEATHER_DESC, usage: ".weather <city / location>", type: "utility" }, async (value174) => { const helpers15 = { zFqpT: "London", HTxIB: function (value175, value176) { return value175(value176); }, DIELr: function (value177, value178) { return value177(value178); }, zxPNK: function (value179, value180, value181) { return value179(value180, value181); }, CRVYt: function (left54, right53) { return left54 !== right53; }, ntBXY: 'apYjV' }, { sock: sock12, jid: jid12, msg: msg12, args: args3 } = value174, right54 = args3["join"]('\x20').trim() || "London"; try {
-        const result3 = await helpers15.HTxIB(fetch, 'https://wttr.in/'.concat(helpers15.DIELr(encodeURIComponent, right54), "?format=j1"));
-        if (!result3.ok)
-            throw new Error(helpers15.zxPNK(fmt, lang.WEATHER_API_STATUS, { v1: result3.status }));
-        const result4 = await result3.json(), value182 = result4.current_condition?.[0], value183 = result4.nearest_area?.[0], value184 = value183?.["areaName"]?.[0x0]?.value || right54, value185 = value183?.['country']?.[0x0]?.value || '', value186 = fmt(lang.WEATHER_FOR_CONDITION_TEMPERATURE, { areaName: value184, v2: value185 ? ',\x20'.concat(value185) : '', v3: value182?.["weatherDesc"]?.[0x0]?.value || lang.CLEAR, v4: value182?.temp_C, v5: value182?.FeelsLikeC, v6: value182?.humidity, v7: value182?.windspeedKmph, v8: value182?.winddir16Point, v9: value182?.visibility, v10: value182?.uvIndex });
-        await send(sock12, jid12, msg12, value186);
+    return { triggers, contains };
+  }
+  function mediaLabel(input) {
+    if ((input.type === "sticker"))
+      return input.isAnimated ? lang.ANIMATED_STICKER : lang.STICKER_LABEL;
+    if ((input.type === "video") && input.gifPlayback)
+      return lang.GIF_LABEL;
+    if ((input.type === "audio") && input.ptt)
+      return lang.VOICE_NOTE;
+    return input.type;
+  }
+  Cosmo({
+    pattern: "poll",
+    fromMe: mode,
+    desc: () => lang.POLL_DESC,
+    usage: ".poll Question, Option 1, Option 2, Option 3",
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg11, args } = messageContext, 
+      trimmedText = args.join(" ").trim();
+    if (!trimmedText) {
+      return send(sock, jid, msg11, lang.POLL_USAGE_POLL_WHICH_FEATURE_IS);
     }
-    catch (error2) {
-        await send(sock12, jid12, msg12, fmt(lang.WEATHER_LOOKUP_FAILED_FOR, { location: right54 }));
-    } }), Cosmo({ pattern: 'calendar', fromMe: mode, desc: () => lang.CALENDAR_DESC, type: "utility" }, async (value187) => { const helpers16 = { jNkAY: function (value188, value189, value190) { return value188(value189, value190); }, CbYFV: function (value191, value192) { return value191(value192); }, WdRFY: "kollavarsham", dshug: "en-IN", lyulE: "long", NcZaO: "numeric", qLszt: function (left55, right55) { return left55 === right55; }, xJeQP: "pymNP", lzZFc: "SuryaSiddhanta", vzTDc: 'ar-SA-u-ca-islamic-umalqura', GwDVV: function (value193, value194, value195, value196, value197) { return value193(value194, value195, value196, value197); }, ZEupX: function (value198, value199) { return value198(value199); }, dRwCi: function (value200, value201, value202, value203, value204) { return value200(value201, value202, value203, value204); } }, { sock: sock13, jid: jid13, msg: msg13 } = value187; try {
-        let left56;
+    const filteredItems2 = trimmedText.split(",").map(text => text.trim()).filter(Boolean), 
+      name = filteredItems2.shift(), 
+      values = filteredItems2;
+    if (!name || (values.length < 2)) {
+      return send(sock, jid, msg11, lang.PLEASE_PROVIDE_A_QUESTION_AND_AT);
+    }
+    if ((values.length > 12))
+      return send(sock, jid, msg11, lang.MAXIMUM_12_OPTIONS_ALLOWED_IN);
+    await sock.sendMessage(jid, {
+      poll: {
+        name,
+        values,
+        selectableCount: 1
+      }
+    }, { quoted: msg11 });
+  }), Cosmo({
+    pattern: "weather",
+    fromMe: mode,
+    desc: () => lang.WEATHER_DESC,
+    usage: ".weather <city / location>",
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg12, args } = messageContext, 
+      location = args.join(" ").trim() || "London";
+    try {
+      const result = await (fetch(("https://wttr.in/".concat(encodeURIComponent(location), "?format=j1"))));
+      if (!result.ok)
+        throw new Error(fmt(lang.WEATHER_API_STATUS, ({ v1: result.status })));
+      const responseData = await result.json(), 
+        selectedValue = responseData.current_condition?.[0], 
+        selectedValue2 = responseData.nearest_area?.[0], 
+        areaName = selectedValue2?.areaName?.[0]?.value || location, 
+        sourceData = selectedValue2?.country?.[0]?.value || "", 
+        sourceData2 = fmt(lang.WEATHER_FOR_CONDITION_TEMPERATURE, {
+        areaName,
+        v2: sourceData ? ", ".concat(sourceData) : "",
+        v3: selectedValue?.weatherDesc?.[0]?.value || lang.CLEAR,
+        v4: selectedValue?.temp_C,
+        v5: selectedValue?.FeelsLikeC,
+        v6: selectedValue?.humidity,
+        v7: selectedValue?.windspeedKmph,
+        v8: selectedValue?.winddir16Point,
+        v9: selectedValue?.visibility,
+        v10: selectedValue?.uvIndex
+      });
+      await send(sock, jid, msg12, sourceData2);
+    }
+    catch (error) {
+      await send(sock, jid, msg12, fmt(lang.WEATHER_LOOKUP_FAILED_FOR, { location }));
+    }
+  }), Cosmo({
+    pattern: "calendar",
+    fromMe: mode,
+    desc: () => lang.CALENDAR_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg13 } = messageContext;
+    try {
+      let sourceData;
+      try {
+        sourceData = require("kollavarsham").Kollavarsham;
+      }
+      catch { }
+      const date = new Date(), 
+        timeZone = "Asia/Kolkata", 
+        english = new Intl.DateTimeFormat("en-IN", {
+        "timeZone": timeZone,
+        "month": "long",
+        "day": "numeric",
+        "year": "numeric"
+      }).format(date);
+      let malayalam2 = lang.NOT_AVAILABLE;
+      if (sourceData)
         try {
-            left56 = helpers16["CbYFV"](require, "kollavarsham").Kollavarsham;
+          {
+            const sourceData2 = new sourceData({
+              system: "SuryaSiddhanta",
+              latitude: 10.5,
+              longitude: 76.2
+            }), 
+              sourceData3 = sourceData2.fromGregorianDate(date);
+            malayalam2 = "".concat(sourceData3.mlMasaName, " ").concat(sourceData3.date, ", ").concat(sourceData3.year);
+          }
         }
         catch { }
-        const date = new Date(), text5 = 'Asia/Kolkata', value205 = new Intl[("DateTimeFormat")]("en-IN", { 'timeZone': text5, 'month': "long", 'day': "numeric", 'year': "numeric" }).format(date);
-        let left57 = lang.NOT_AVAILABLE;
-        if (left56)
-            try {
-                {
-                    const value206 = new left56({ system: "SuryaSiddhanta", latitude: 10.5, longitude: 76.2 }), value207 = value206.fromGregorianDate(date);
-                    left57 = ''["concat"](value207["mlMasaName"], '\x20')["concat"](value207['date'], ',\x20').concat(value207.year);
-                }
-            }
-            catch { }
-        const value208 = new Intl[("DateTimeFormat")]("ar-SA-u-ca-islamic-umalqura", { 'timeZone': text5, 'day': "numeric", 'month': "long", 'year': "numeric" }).format(date);
-        await helpers16.GwDVV(send, sock13, jid13, msg13, helpers16.jNkAY(fmt, lang.COSMO_MULTI_CALENDAR_ENGLISH, { english: value205, malayalam: left57, hijri: value208, v4: helpers16.ZEupX(istTime, date) }));
+      const hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+        "timeZone": timeZone,
+        "day": "numeric",
+        "month": "long",
+        "year": "numeric"
+      }).format(date);
+      await (send(sock, jid, msg13, ((fmt(lang.COSMO_MULTI_CALENDAR_ENGLISH, ({
+        english,
+        malayalam: malayalam2,
+        hijri,
+        v4: istTime(date)
+      }))))));
     }
-    catch (error3) {
-        await helpers16.dRwCi(send, sock13, jid13, msg13, helpers16.jNkAY(fmt, lang.CALENDAR_ERROR, { v1: error3.message }));
-    } }), Cosmo({ pattern: 'qr', fromMe: mode, desc: () => lang.QR_DESC, type: "utility" }, async (value209) => { const helpers17 = { YNlNU: function (value210, value211, value212, value213, value214) { return value210(value211, value212, value213, value214); }, AmTgJ: function (value215, value216) { return value215(value216); }, TnnqB: function (value217, value218, value219) { return value217(value218, value219); }, qlZss: function (left58, right56) { return left58 === right56; }, ODMSe: "ddNoM", MAHOP: function (value220, value221, value222, value223, value224) { return value220(value221, value222, value223, value224); }, ZBdfL: function (value225, value226, value227) { return value225(value226, value227); } }, { sock: sock14, jid: jid14, msg: msg14, args: args4 } = value209, text6 = args4['join']('\x20').trim(); if (!text6)
-        return helpers17.YNlNU(send, sock14, jid14, msg14, lang.USAGE_QR_TEXT_OR_LINK); try {
-        const items11 = "https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=".concat(encodeURIComponent(text6)), result5 = await axios.get(items11, { responseType: 'arraybuffer' });
-        await sock14.sendMessage(jid14, { image: Buffer.from(result5.data), caption: helpers17.AmTgJ(italic, helpers17.TnnqB(fmt, lang.QR_CODE_GENERATED, { text: text6 })) }, { quoted: msg14 });
+    catch (caughtError12) {
+      await (send(sock, jid, msg13, (fmt(lang.CALENDAR_ERROR, ({ v1: caughtError12.message })))));
     }
-    catch (error4) {
-        await helpers17.MAHOP(send, sock14, jid14, msg14, helpers17.ZBdfL(fmt, lang.QR_CREATION_FAILED, { v1: error4.message }));
-    } }), Cosmo({ pattern: "readqr", fromMe: mode, desc: () => lang.READQR_DESC, type: "utility" }, async (value228) => { const helpers18 = { CmdNw: function (value229, value230, value231, value232, value233) { return value229(value230, value231, value232, value233); }, OPqwG: function (left59, right57) { return left59 !== right57; }, Gthzm: "gPbDO", TMFpB: function (value234, value235, value236) { return value234(value235, value236); }, PlsBP: "image", ZfmBG: function (value237, value238) { return value237(value238); }, wBpMI: "image/jpeg", Vxcxy: "https://api.qrserver.com/v1/read-qr-code/", QgEuj: function (value239, value240, value241, value242, value243) { return value239(value240, value241, value242, value243); }, errdt: function (value244, value245, value246) { return value244(value245, value246); } }, { sock: sock15, jid: jid15, msg: msg15 } = value228, value247 = msg15?.["message"]?.imageMessage || msg15?.['message']?.['extendedTextMessage']?.["contextInfo"]?.["quotedMessage"]?.imageMessage; if (!value247)
-        return helpers18.CmdNw(send, sock15, jid15, msg15, lang.REPLY_TO_A_QR_CODE_IMAGE_WITH); try {
-        {
-            const result6 = await helpers18.TMFpB(downloadContentFromMessage, value247, "image"), result7 = await helpers18.ZfmBG(streamToBuffer, result6), value248 = new FormData();
-            value248.append("file", result7, { filename: "qr.jpg", contentType: "image/jpeg" });
-            const result8 = await axios.post("https://api.qrserver.com/v1/read-qr-code/", value248, { headers: value248.getHeaders(), timeout: 20000 }), data2 = result8['data']?.[0x0]?.["symbol"]?.[0x0]?.data;
-            if (!data2)
-                return send(sock15, jid15, msg15, lang.NO_READABLE_QR_CODE_DETECTED);
-            await helpers18.QgEuj(send, sock15, jid15, msg15, helpers18.TMFpB(fmt, lang.DECODED_QR_CODE, { data: data2 }));
-        }
+  }), Cosmo({
+    pattern: "qr",
+    fromMe: mode,
+    desc: () => lang.QR_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg14, args } = messageContext, 
+      messageText = args.join(" ").trim();
+    if (!messageText)
+      return send(sock, jid, msg14, lang.USAGE_QR_TEXT_OR_LINK);
+    try {
+      const sourceData = "https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=".concat(encodeURIComponent(messageText)), 
+        graphqlResponse = await axios.get(sourceData, { responseType: "arraybuffer" });
+      await sock.sendMessage(jid, {
+        image: Buffer.from(graphqlResponse.data),
+        caption: (italic((fmt(lang.QR_CODE_GENERATED, ({ text: messageText })))))
+      }, { quoted: msg14 });
     }
-    catch (error5) {
-        await send(sock15, jid15, msg15, helpers18.errdt(fmt, lang.QR_DECODE_FAILED, { v1: error5.message }));
-    } }), Cosmo({ pattern: "short", fromMe: mode, desc: () => lang.SHORT_DESC, type: 'utility' }, async (value249) => { const helpers19 = { qkCph: function (left60, right58) { return left60 < right58; }, NXYCt: function (left61, right59) { return left61 * right59; }, tbobS: function (value250, value251) { return value250(value251); }, aisHb: function (value252, value253, value254, value255, value256) { return value252(value253, value254, value255, value256); }, Ylyeq: function (left62, right60) { return left62 !== right60; }, CwTIs: "RPfHT", xnXnG: function (value257, value258, value259) { return value257(value258, value259); } }, { sock: sock16, jid: jid16, msg: msg16, args: args5 } = value249, value260 = args5[0]; if (!value260 || !/^https?:\/\//i.test(value260))
-        return helpers19.aisHb(send, sock16, jid16, msg16, lang.USAGE_SHORT_HTTPS_EXAMPLE_COM_VERY); try {
-        {
-            const result9 = await axios.get('https://tinyurl.com/api-create.php?url='.concat(helpers19.tbobS(encodeURIComponent, value260)));
-            await helpers19.aisHb(send, sock16, jid16, msg16, helpers19.xnXnG(fmt, lang.SHORTENED_LINK, { v1: result9["data"].trim() }));
-        }
+    catch (caughtError13) {
+      await (send(sock, jid, msg14, (fmt(lang.QR_CREATION_FAILED, ({ v1: caughtError13.message })))));
     }
-    catch (error6) {
-        await send(sock16, jid16, msg16, helpers19.xnXnG(fmt, lang.SHORTEN_FAILED, { v1: error6.message }));
-    } }), Cosmo({ pattern: 'calc', fromMe: mode, desc: () => lang.CALC_DESC, type: "utility" }, async (value261) => { const helpers20 = { jEiAX: function (value262, value263, value264, value265, value266) { return value262(value263, value264, value265, value266); }, MVuYQ: function (value267, value268) { return value267(value268); }, MkikB: function (left63, right61) { return left63 !== right61; }, jIovH: "number", abeJq: function (value269, value270, value271, value272, value273) { return value269(value270, value271, value272, value273); }, egtQR: function (value274, value275, value276, value277, value278) { return value274(value275, value276, value277, value278); } }, { sock: sock17, jid: jid17, msg: msg17, args: args6 } = value261, text7 = args6["join"]('\x20').trim(); if (!text7)
-        return send(sock17, jid17, msg17, lang.USAGE_CALC_50_4_12); if (!/^[0-9+\-*/().%^ xX]+$/.test(text7))
-        return helpers20.jEiAX(send, sock17, jid17, msg17, lang.INVALID_MATHEMATICAL_EXPRESSION); try {
-        const text8 = text7['replace'](/[xX]/g, '*').replace(/\^/g, '**'), value279 = helpers20.MVuYQ(Function, '\x22use\x20strict\x22;\x20return\x20('.concat(text8, ')'))();
-        if (helpers20.MkikB(typeof value279, "number") || !Number.isFinite(value279))
-            throw new Error(lang.NON_FINITE_RESULT);
-        await helpers20.abeJq(send, sock17, jid17, msg17, fmt(lang.CALCULATOR_EXPRESSION_RESULT, { exp: text7, res: value279 }));
+  }), Cosmo({
+    pattern: "readqr",
+    fromMe: mode,
+    desc: () => lang.READQR_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg15 } = messageContext, 
+      sourceData = msg15?.message?.imageMessage || msg15?.message?.extendedTextMessage?.["contextInfo"]?.["quotedMessage"]?.imageMessage;
+    if (!sourceData)
+      return send(sock, jid, msg15, lang.REPLY_TO_A_QR_CODE_IMAGE_WITH);
+    try {
+      {
+        const result = await downloadContentFromMessage(sourceData, "image"), 
+          result2 = await streamToBuffer(result), 
+          sourceData2 = new FormData();
+        sourceData2.append("file", result2, { filename: "qr.jpg", contentType: "image/jpeg" });
+        const graphqlResponse = await axios.post("https://api.qrserver.com/v1/read-qr-code/", sourceData2, { headers: sourceData2.getHeaders(), timeout: 20000 }), 
+          data = graphqlResponse.data?.[0]?.symbol?.[0]?.data;
+        if (!data)
+          return send(sock, jid, msg15, lang.NO_READABLE_QR_CODE_DETECTED);
+        await (send(sock, jid, msg15, ((fmt(lang.DECODED_QR_CODE, ({ data }))))));
+      }
+    }
+    catch (caughtError14) {
+      await send(sock, jid, msg15, fmt(lang.QR_DECODE_FAILED, ({ v1: caughtError14.message })));
+    }
+  }), Cosmo({
+    pattern: "short",
+    fromMe: mode,
+    desc: () => lang.SHORT_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg16, args } = messageContext, 
+      selectedValue = args[0];
+    if (!selectedValue || !/^https?:\/\//i.test(selectedValue))
+      return send(sock, jid, msg16, lang.USAGE_SHORT_HTTPS_EXAMPLE_COM_VERY);
+    try {
+      {
+        const graphqlResponse = await axios.get("https://tinyurl.com/api-create.php?url=".concat(encodeURIComponent(selectedValue)));
+        await (send(sock, jid, msg16, (fmt(lang.SHORTENED_LINK, ({ v1: graphqlResponse.data.trim() })))));
+      }
+    }
+    catch (caughtError15) {
+      await send(sock, jid, msg16, fmt(lang.SHORTEN_FAILED, ({ v1: caughtError15.message })));
+    }
+  }), Cosmo({
+    pattern: "calc",
+    fromMe: mode,
+    desc: () => lang.CALC_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg17, args } = messageContext, 
+      exp = args.join(" ").trim();
+    if (!exp)
+      return send(sock, jid, msg17, lang.USAGE_CALC_50_4_12);
+    if (!/^[0-9+\-*/().%^ xX]+$/.test(exp))
+      return send(sock, jid, msg17, lang.INVALID_MATHEMATICAL_EXPRESSION);
+    try {
+      const sourceData = exp.replace(/[xX]/g, "*").replace(/\^/g, "**"), 
+        res = Function("\"use strict\"; return (".concat(sourceData, ")"))();
+      if (((typeof res) !== "number") || !Number.isFinite(res))
+        throw new Error(lang.NON_FINITE_RESULT);
+      await (send(sock, jid, msg17, fmt(lang.CALCULATOR_EXPRESSION_RESULT, { exp, res })));
     }
     catch {
-        await helpers20.egtQR(send, sock17, jid17, msg17, lang.COULD_NOT_CALCULATE_EXPRESSION);
-    } }), Cosmo({ pattern: "trt", fromMe: mode, desc: () => lang.TRT_DESC, type: 'utility' }, async (value280) => { const helpers21 = { oJcpG: function (value281, value282) { return value281(value282); }, GjyWr: function (left64, right62) { return left64 === right62; }, zxIeE: function (value283, value284, value285) { return value283(value284, value285); }, SGhMz: function (value286, value287, value288) { return value286(value287, value288); }, vLNRC: function (value289, value290) { return value289(value290); }, ydEFW: function (left65, right63) { return left65 !== right63; }, jBhsM: function (left66, right64) { return left66 / right64; }, MmGKD: function (left67, right65) { return left67 * right65; }, uvWCL: function (value291, value292, value293) { return value291(value292, value293); }, OZFqL: function (value294, value295) { return value294(value295); }, aahEA: "tiOCO", dzyrR: "spIrD", YYSDk: function (value296, value297, value298, value299, value300) { return value296(value297, value298, value299, value300); }, azBQJ: 'manglish', YyCuH: "SdqCB", RhSyA: function (value301, value302, value303) { return value301(value302, value303); }, aUgmH: function (value304, value305, value306) { return value304(value305, value306); }, iHhac: function (value307, value308) { return value307(value308); }, khAYG: "RvrvT", jPboc: function (value309, value310, value311) { return value309(value310, value311); }, egKpD: function (value312, value313, value314) { return value312(value313, value314); } }, { sock: sock18, jid: jid18, msg: msg18, args: args7 } = value280, value315 = args7[0x0] || ''.toLowerCase(), value316 = msg18["message"]?.["extendedTextMessage"]?.contextInfo, right66 = value316?.["quotedMessage"]?.conversation || value316?.["quotedMessage"]?.["extendedTextMessage"]?.text, value317 = args7["slice"](0x1).join('\x20') || right66; if (!value315 || !value317) {
-        return helpers21.YYSDk(send, sock18, jid18, msg18, lang.TRANSLATION_USAGE_TRT_LANGUAGE);
-    } try {
-        if (helpers21.GjyWr(value315, "manglish")) {
-            {
-                const { translated: value318 } = await helpers21.RhSyA(googleTranslate, value317, 'ml');
-                await helpers21.YYSDk(send, sock18, jid18, msg18, helpers21.aUgmH(fmt, lang.MANGLISH, { v1: helpers21.iHhac(toManglish, value318) }));
-            }
+      await send(sock, jid, msg17, lang.COULD_NOT_CALCULATE_EXPRESSION);
+    }
+  }), Cosmo({
+    pattern: "trt",
+    fromMe: mode,
+    desc: () => lang.TRT_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg18, args } = messageContext, 
+      langArg = args[0] || "".toLowerCase(), 
+      sourceData = msg18.message?.extendedTextMessage?.contextInfo, 
+      sourceData2 = sourceData?.quotedMessage?.conversation || sourceData?.quotedMessage?.extendedTextMessage?.text, 
+      sourceData3 = args.slice(1).join(" ") || sourceData2;
+    if (!langArg || !sourceData3) {
+      return send(sock, jid, msg18, lang.TRANSLATION_USAGE_TRT_LANGUAGE);
+    }
+    try {
+      if ((langArg === "manglish")) {
+        {
+          const { translated } = await googleTranslate(sourceData3, "ml");
+          await (send(sock, jid, msg18, ((fmt(lang.MANGLISH, ({ v1: toManglish(translated) }))))));
         }
+      }
+      else {
+        {
+          const { translated: translated2, detected } = await googleTranslate(sourceData3, langArg);
+          await (send(sock, jid, msg18, (fmt(lang.TRANSLATION, ({
+            detected,
+            langArg,
+            translated: translated2
+          })))));
+        }
+      }
+    }
+    catch (caughtError16) {
+      await send(sock, jid, msg18, fmt(lang.TRANSLATION_FAILED, ({ v1: caughtError16.message })));
+    }
+  }), Cosmo({
+    pattern: "id",
+    fromMe: mode,
+    desc: () => lang.ID_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg19 } = messageContext;
+    return (send(sock, jid, msg19, fmt(lang.CHAT_ID, { jid })));
+  }), Cosmo({
+    pattern: "reverse",
+    fromMe: mode,
+    desc: () => lang.REVERSE_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg20, args } = messageContext, 
+      filePath2 = args.join(" ");
+    if (!filePath2)
+      return send(sock, jid, msg20, lang.USAGE_REVERSE_TEXT);
+    await send(sock, jid, msg20, filePath2.split("").reverse().join(""));
+  }), Cosmo({
+    pattern: "upper",
+    fromMe: mode,
+    desc: () => lang.UPPER_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg21, args } = messageContext, 
+      filePath3 = args.join(" ");
+    if (!filePath3)
+      return send(sock, jid, msg21, lang.USAGE_UPPER_TEXT);
+    await send(sock, jid, msg21, filePath3.toUpperCase());
+  }), Cosmo({
+    pattern: "lower",
+    fromMe: mode,
+    desc: () => lang.LOWER_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg22, args } = messageContext, 
+      filePath4 = args.join(" ");
+    if (!filePath4)
+      return send(sock, jid, msg22, lang.USAGE_LOWER_TEXT);
+    await send(sock, jid, msg22, filePath4.toLowerCase());
+  }), Cosmo({
+    pattern: "count",
+    fromMe: mode,
+    desc: () => lang.COUNT_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg23, args } = messageContext, 
+      filePath5 = args.join(" ");
+    await (send(sock, jid, msg23, (fmt(lang.CHARACTERS, ({ v1: filePath5.length })))));
+  }), Cosmo({
+    pattern: "words",
+    fromMe: mode,
+    desc: () => lang.WORDS_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg24, args } = messageContext, 
+      trimmedText = args.join(" ").trim(), 
+      count = trimmedText ? trimmedText.split(/\s+/).length : 0;
+    await (send(sock, jid, msg24, (fmt(lang.WORDS, ({ count })))));
+  }), Cosmo({
+    pattern: "link",
+    fromMe: mode,
+    desc: () => lang.LINK_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg25, args } = messageContext, 
+      matches = args.join(" ").match(/https?:\/\/[^\s]+/i);
+    await (send(sock, jid, msg25, (matches ? fmt(lang.DETECTED_LINK, ({ v1: matches[0] })) : lang.NO_LINK_DETECTED)));
+  }), Cosmo({
+    pattern: "readmore",
+    fromMe: mode,
+    desc: () => lang.READMORE_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg26, args } = messageContext, 
+      trimmedText = args.join(" ").trim();
+    if (!trimmedText)
+      return send(sock, jid, msg26, lang.USAGE_READMORE_FRONT_TEXT_HIDDEN);
+    const sourceData = String.fromCharCode(8206).repeat(4001), 
+      [sourceData2, sourceData3] = trimmedText.includes("|") ? trimmedText.split("|").map(text => text.trim()) : [trimmedText, ""];
+    await (send(sock, jid, msg26, ("".concat(sourceData2).concat(sourceData).concat(sourceData3))));
+  }), Cosmo({
+    pattern: "feedback",
+    fromMe: mode,
+    desc: () => lang.FEEDBACK_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg27, args } = messageContext, 
+      message = args.join(" ").trim();
+    if (!message)
+      return send(sock, jid, msg27, lang.USAGE_FEEDBACK_YOUR_THOUGHTS_HERE);
+    const text = process.env.OWNER_NUMBER;
+    if (text) {
+      const sourceData = "".concat(text.replace(/\D/g, ""), "@s.whatsapp.net");
+      await sock.sendMessage(sourceData, { "text": italic((fmt(lang.BOT_FEEDBACK_FROM, ({ "jid": jid, "message": message })))) }).catch(() => { });
+    }
+    await send(sock, jid, msg27, lang.THANK_YOU_YOUR_FEEDBACK_HAS_BEEN);
+  }), Cosmo({
+    pattern: "setcmd",
+    fromMe: true,
+    desc: () => lang.SETCMD_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg28, args, prefix } = messageContext, 
+      { triggers: triggers2, contains: contains2 } = parseTriggers(args);
+    if (!triggers2.length) {
+      return (send(sock, jid, msg28, (fmt(lang.SET_CUSTOM_COMMAND_REPLY_TO_ANY, ({ v1: (prefix || "."), v2: (prefix || ".") })))));
+    }
+    const sourceData = mc.unwrap(msg28?.message), 
+      sourceData2 = mc.getMedia(sourceData?.extendedTextMessage?.contextInfo?.quotedMessage);
+    if (!sourceData2)
+      return send(sock, jid, msg28, lang.REPLY_TO_MEDIA_TO_SAVE_IT_AS_A);
+    const { data: sourceData3, error } = mc.getStore();
+    if (error || !sourceData3)
+      return (send(sock, jid, msg28, ((fmt(lang.STORAGE_ERROR, ({ error }))))));
+    try {
+      const result = await mc.downloadToBuffer(sourceData2), 
+        sourceData4 = mc.writeMediaFile(result, sourceData2), 
+        sourceData5 = mc.buildEntry(sourceData2, sourceData4, result.length, contains2 ? "contains" : "exact");
+      for (const entry of triggers2)
+        sourceData3[entry] = sourceData5;
+      mc.saveStore(sourceData3), await send(sock, jid, msg28, fmt(lang.CUSTOM_TRIGGER_SAVED, { v1: triggers2.join(", "), v2: mediaLabel(sourceData5) }));
+    }
+    catch (caughtError17) {
+      await (send(sock, jid, msg28, (fmt(lang.FAILED_TO_SAVE_COMMAND, ({ v1: caughtError17.message })))));
+    }
+  }), Cosmo({
+    pattern: "delcmd",
+    fromMe: true,
+    desc: () => lang.DELCMD_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg29, args } = messageContext, 
+      { triggers: triggers3 } = parseTriggers(args);
+    if (!triggers3.length)
+      return send(sock, jid, msg29, lang.USAGE_DELCMD_TRIGGER);
+    const { data: sourceData } = mc.getStore();
+    if (!sourceData)
+      return;
+    const plugins = [];
+    for (const entry of triggers3) {
+      if (sourceData[entry]) {
+        delete sourceData[entry], plugins.push(entry);
+      }
+    }
+    mc.saveStore(sourceData), await send(sock, jid, msg29, plugins.length ? fmt(lang.REMOVED, ({ v1: plugins.join(", ") })) : lang.TRIGGER_NOT_FOUND);
+  }), Cosmo({
+    pattern: "listcmd",
+    fromMe: mode,
+    desc: () => lang.LISTCMD_DESC,
+    type: "utility"
+  }, async (messageContext) => {
+    const { sock, jid, msg: msg30 } = messageContext, 
+      { data: sourceData } = mc.getStore();
+    if (!sourceData || !Object.keys(sourceData).length)
+      return send(sock, jid, msg30, lang.NO_CUSTOM_MEDIA_COMMANDS_SAVED_YET);
+    const mappedItems = Object.entries(sourceData).map(([sourceData2, sourceData3], item) => "".concat(item + 1, ". ").concat(sourceData2, " [").concat(mediaLabel(sourceData3), "]"));
+    await send(sock, jid, msg30, fmt(lang.CUSTOM_MEDIA_COMMANDS, { v1: mappedItems.length, v2: mappedItems.join("\n") }));
+  });
+}
+{
+  const { Cosmo, mode } = require("../lib"), 
+    doc = require("../lib/media/documents");
+  Cosmo({
+    pattern: "textpdf",
+    fromMe: mode,
+    desc: () => doc.describe.textpdf,
+    type: "utility"
+  }, doc.makeRun("textpdf", true)), Cosmo({
+    pattern: "imagetotext",
+    fromMe: mode,
+    desc: () => doc.describe.imagetotext,
+    type: "utility"
+  }, doc.makeRun("imagetotext", false)), Cosmo({
+    pattern: "photopdf",
+    fromMe: mode,
+    desc: () => doc.describe.photopdf,
+    type: "utility"
+  }, doc.makeRun("photopdf", false)), Cosmo({
+    pattern: "pdftotext",
+    fromMe: mode,
+    desc: () => doc.describe.pdftotext,
+    type: "utility"
+  }, doc.makeRun("pdftotext", false));
+}
+{
+  const crypto = require("crypto"), 
+    { register } = require("../lib/helpers/kit"), 
+    { getString, fmt } = require("../lib/lang/lang"), 
+    { istISODate } = require("../lib/utils/utils"), 
+    lang = getString("tools"), 
+    nums = input => String(input).split(/[\s,;]+/).filter(Boolean).map(Number), 
+    allFinite = items => items.length > 0 && items.every(item => Number.isFinite(item)), 
+    fmtNum = (input, input2 = 2) => Number.isInteger(input) ? String(input) : Number(input.toFixed(input2)).toString(), 
+    money = functiontoLocaleStringnativecode => functiontoLocaleStringnativecode.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 
+    DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
+  function parseBase(text, input) {
+    let sourceData = 0x0n;
+    const sourceData2 = BigInt(input);
+    if (!text)
+      return null;
+    for (const entry of text.toLowerCase()) {
+      {
+        const itemIndex = DIGITS.indexOf(entry);
+        if ((itemIndex < 0) || (itemIndex >= input))
+          return null;
+        sourceData = (((sourceData * sourceData2)) + (BigInt(itemIndex)));
+      }
+    }
+    return sourceData;
+  }
+  const ROMAN = [
+    [1000, "M"],
+    [900, "CM"],
+    [500, "D"],
+    [400, "CD"],
+    [100, "C"],
+    [90, "XC"],
+    [50, "L"],
+    [40, "XL"],
+    [10, "X"],
+    [9, "IX"],
+    [5, "V"],
+    [4, "IV"],
+    [1, "I"]
+  ], 
+    toRoman = input => ROMAN.reduce((input2, [sourceData, sourceData2]) => {
+    while ((input >= sourceData)) {
+      input2 += sourceData2, input -= sourceData;
+    }
+    return input2;
+  }, ""), 
+    fromRoman = items => {
+    const options = {
+      I: 1,
+      V: 5,
+      X: 10,
+      L: 50,
+      C: 100,
+      D: 500,
+      M: 1000
+    };
+    let index = 0;
+    for (let index2 = 0; (index2 < items.length); index2++) {
+      {
+        const selectedValue = options[items[index2]];
+        index += (selectedValue < (options[items[(index2 + 1)]] || 0)) ? -selectedValue : selectedValue;
+      }
+    }
+    return index;
+  }, 
+    ONES = [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen"
+  ], 
+    TENS = [
+    "",
+    "",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety"
+  ], 
+    SCALES = [
+    "",
+    "thousand",
+    "million",
+    "billion",
+    "trillion",
+    "quadrillion"
+  ];
+  function below1000(input) {
+    const plugins = [];
+    (input >= 100) && (plugins.push("".concat(ONES[Math.floor((input / 100))], " hundred")), input %= 100);
+    if ((input >= 20)) {
+      plugins.push(TENS[Math.floor((input / 10))] + ((input % 10) ? "-".concat(ONES[(input % 10)]) : ""));
+    }
+    else {
+      if ((input > 0))
+        plugins.push(ONES[input]);
+    }
+    return plugins.join(" ");
+  }
+  function toWords(input) {
+    if (input === 0)
+      return "zero";
+    const plugins = [];
+    let index = 0;
+    while ((input > 0)) {
+      {
+        const sourceData = (input % 1000);
+        if (sourceData)
+          plugins.unshift("".concat(below1000(sourceData)).concat(SCALES[index] ? (" " + SCALES[index]) : ""));
+        input = Math.floor((input / 1000)), index++;
+      }
+    }
+    return plugins.join(" ");
+  }
+  function parseDate(input) {
+    const trimmedText = String(input).trim();
+    let sourceData, 
+      sourceData2, 
+      sourceData3, 
+      matches2 = trimmedText.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if (matches2)
+      [, sourceData, sourceData2, sourceData3] = matches2;
+    else {
+      if (matches2 = trimmedText.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))
+        [, sourceData3, sourceData2, sourceData] = matches2;
+      else
+        return null;
+    }
+    [sourceData, sourceData2, sourceData3] = [Number(sourceData), Number(sourceData2), Number(sourceData3)];
+    const date = new Date(Date.UTC(sourceData, (sourceData2 - 1), sourceData3));
+    return (date.getUTCFullYear() === sourceData) && date.getUTCMonth() === (sourceData2 - 1) && (date.getUTCDate() === sourceData3) ? date : null;
+  }
+  const todayUTC = () => {
+    const [sourceData, sourceData2, sourceData3] = istISODate()["split"]("-").map(Number);
+    return new Date(Date.UTC(sourceData, (sourceData2 - 1), sourceData3));
+  }, 
+    DAY = 86400000, 
+    TZ_ALIAS = {
+    ist: "Asia/Kolkata",
+    india: "Asia/Kolkata",
+    kerala: "Asia/Kolkata",
+    utc: "UTC",
+    gmt: "UTC",
+    dubai: "Asia/Dubai",
+    uae: "Asia/Dubai",
+    riyadh: "Asia/Riyadh",
+    saudi: "Asia/Riyadh",
+    doha: "Asia/Qatar",
+    qatar: "Asia/Qatar",
+    kuwait: "Asia/Kuwait",
+    muscat: "Asia/Muscat",
+    bahrain: "Asia/Bahrain",
+    singapore: "Asia/Singapore",
+    tokyo: "Asia/Tokyo",
+    japan: "Asia/Tokyo",
+    london: "Europe/London",
+    uk: "Europe/London",
+    paris: "Europe/Paris",
+    berlin: "Europe/Berlin",
+    moscow: "Europe/Moscow",
+    newyork: "America/New_York",
+    est: "America/New_York",
+    chicago: "America/Chicago",
+    cst: "America/Chicago",
+    denver: "America/Denver",
+    la: "America/Los_Angeles",
+    pst: "America/Los_Angeles",
+    sydney: "Australia/Sydney",
+    toronto: "America/Toronto",
+    hongkong: "Asia/Hong_Kong",
+    kualalumpur: "Asia/Kuala_Lumpur",
+    colombo: "Asia/Colombo"
+  }, 
+    UNITS = {
+    length: {
+      base: "m",
+      u: {
+        mm: 0.001,
+        cm: 0.01,
+        m: 1,
+        km: 1000,
+        in: 0.0254,
+        ft: 0.3048,
+        yd: 0.9144,
+        mi: 1609.344,
+        nmi: 1852
+      }
+    },
+    mass: {
+      base: "kg",
+      u: {
+        mg: 0.000001,
+        g: 0.001,
+        kg: 1,
+        t: 1000,
+        oz: 0.028349523125,
+        lb: 0.45359237,
+        st: 6.35029318
+      }
+    },
+    volume: {
+      base: "l",
+      u: {
+        ml: 0.001,
+        l: 1,
+        tsp: 0.00492892159375,
+        tbsp: 0.01478676478125,
+        floz: 0.0295735295625,
+        cup: 0.2365882365,
+        pt: 0.473176473,
+        qt: 0.946352946,
+        gal: 3.785411784
+      }
+    },
+    speed: {
+      base: "m/s",
+      u: {
+        "m/s": 1,
+        "km/h": 0.277777777778,
+        mph: 0.44704,
+        kn: 0.514444444444
+      }
+    },
+    data: {
+      base: "B",
+      u: {
+        bit: 0.125,
+        b: 0.125,
+        B: 1,
+        KB: 1024,
+        MB: 1048576,
+        GB: 1073741824,
+        TB: 1099511627776
+      }
+    },
+    time: {
+      base: "s",
+      u: {
+        ms: 0.001,
+        s: 1,
+        min: 60,
+        h: 3600,
+        d: 86400,
+        wk: 604800,
+        yr: 31557600
+      }
+    },
+    area: {
+      base: "m2",
+      u: {
+        m2: 1,
+        km2: 1000000,
+        ft2: 0.09290304,
+        yd2: 0.83612736,
+        acre: 4046.8564224,
+        ha: 10000,
+        cent: 40.468564224
+      }
+    }
+  }, 
+    UNIT_ALIAS = {
+    millimeter: "mm",
+    millimeters: "mm",
+    centimeter: "cm",
+    centimeters: "cm",
+    meter: "m",
+    meters: "m",
+    metre: "m",
+    metres: "m",
+    kilometer: "km",
+    kilometers: "km",
+    inch: "in",
+    inches: "in",
+    foot: "ft",
+    feet: "ft",
+    yard: "yd",
+    yards: "yd",
+    mile: "mi",
+    miles: "mi",
+    gram: "g",
+    grams: "g",
+    kilogram: "kg",
+    kilograms: "kg",
+    kgs: "kg",
+    tonne: "t",
+    ounce: "oz",
+    ounces: "oz",
+    pound: "lb",
+    pounds: "lb",
+    lbs: "lb",
+    liter: "l",
+    liters: "l",
+    litre: "l",
+    litres: "l",
+    milliliter: "ml",
+    gallon: "gal",
+    gallons: "gal",
+    cups: "cup",
+    kmh: "km/h",
+    kph: "km/h",
+    kmph: "km/h",
+    mps: "m/s",
+    knot: "kn",
+    knots: "kn",
+    byte: "B",
+    bytes: "B",
+    kb: "KB",
+    mb: "MB",
+    gb: "GB",
+    tb: "TB",
+    bits: "bit",
+    sec: "s",
+    secs: "s",
+    second: "s",
+    seconds: "s",
+    mins: "min",
+    minute: "min",
+    minutes: "min",
+    hr: "h",
+    hrs: "h",
+    hour: "h",
+    hours: "h",
+    day: "d",
+    days: "d",
+    week: "wk",
+    weeks: "wk",
+    year: "yr",
+    years: "yr",
+    sqm: "m2",
+    sqft: "ft2",
+    sqkm: "km2",
+    sqyd: "yd2",
+    acres: "acre",
+    hectare: "ha",
+    hectares: "ha",
+    cents: "cent"
+  };
+  function findUnit(input) {
+    const trimmedText = String(input).trim(), 
+      filteredItems3 = [trimmedText, UNIT_ALIAS[trimmedText.toLowerCase()], trimmedText.toLowerCase()].filter(Boolean);
+    for (const unit of filteredItems3) {
+      for (const [cat, sourceData] of Object.entries(UNITS)) {
+        if (Object.prototype.hasOwnProperty.call(sourceData.u, unit))
+          return {
+            cat,
+            unit,
+            factor: sourceData.u[unit]
+          };
+      }
+    }
+    return null;
+  }
+  const toC = {
+    c: input => input,
+    f: input => (input - 32) * 5 / 9,
+    k: input => input - 273.15
+  }, 
+    fromC = {
+    c: input => input,
+    f: input => input * 9 / 5 + 32,
+    k: input => input + 273.15
+  }, 
+    ZODIAC = [
+    [12, 22, 1, 19],
+    [1, 20, 2, 18],
+    [2, 19, 3, 20],
+    [3, 21, 4, 19],
+    [4, 20, 5, 20],
+    [5, 21, 6, 20],
+    [6, 21, 7, 22],
+    [7, 23, 8, 22],
+    [8, 23, 9, 22],
+    [9, 23, 10, 22],
+    [10, 23, 11, 21],
+    [11, 22, 12, 21]
+  ];
+  function zodiacOf(input, input2) {
+    for (let index = 0; (index < ZODIAC.length); index++) {
+      {
+        const [sourceData, sourceData2, sourceData3, sourceData4] = ZODIAC[index];
+        if (input === sourceData && (input2 >= sourceData2) || (input === sourceData3) && (input2 <= sourceData4))
+          return lang.ZODIAC_SIGNS[index];
+      }
+    }
+    return null;
+  }
+  register("tools", [
+    ["uuid", () => lang.UUID_DESC, "", () => crypto.randomUUID()],
+    ["password", () => lang.PASSWORD_DESC, "[length]", ({ args }) => {
+      const len = Math.min(Math.max(parseInt(args[0], 10) || 16, 6), 64), 
+        plugins = ["abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789", "!@#$%^&*-_=+?"], 
+        filePath6 = plugins.join(""), 
+        mappedItems2 = plugins.map(items => items[crypto.randomInt(items.length)]);
+      while ((mappedItems2.length < len))
+        mappedItems2.push(filePath6[crypto.randomInt(filePath6.length)]);
+      for (let sourceData = (mappedItems2.length - 1); (sourceData > 0); sourceData--) {
+        {
+          const sourceData2 = crypto.randomInt((sourceData + 1));
+          [mappedItems2[sourceData], mappedItems2[sourceData2]] = [mappedItems2[sourceData2], mappedItems2[sourceData]];
+        }
+      }
+      return fmt(lang.PASSWORD_LENGTH_NEVER_REUSE_PASSWORDS, ({ v1: mappedItems2.join(""), len }));
+    }],
+    ["random", () => lang.RANDOM_DESC, "[min] [max]", ({ args }) => {
+      let [sourceData, sourceData2] = (args.length >= 2) ? [parseInt(args[0], 10), parseInt(args[1], 10)] : [1, parseInt(args[0], 10) || 100];
+      if (!Number.isInteger(sourceData) || !Number.isInteger(sourceData2))
+        return lang.RANDOM_USE_WHOLE_NUMBERS_E;
+      if (sourceData > sourceData2)
+        [sourceData, sourceData2] = [sourceData2, sourceData];
+      return "🎲 ".concat(crypto.randomInt(sourceData, (sourceData2 + 1)), "  _(").concat(sourceData, "–").concat(sourceData2, ")_");
+    }],
+    ["urlencode", () => lang.URLENCODE_DESC, "<text>", ({ input: sourceValue }) => encodeURIComponent(sourceValue)],
+    ["urldecode", () => lang.URLDECODE_DESC, "<text>", ({ input }) => {
+      try {
+        return decodeURIComponent(input);
+      }
+      catch {
+        return lang.URLDECODE_INVALID_PERCENT_ENCODING;
+      }
+    }],
+    ["jsonfmt", () => lang.JSONFMT_DESC, "<json>", ({ input }) => {
+      try {
+        return (("```" + JSON.stringify(JSON.parse(input), null, 2)) + "```");
+      }
+      catch (caughtError18) {
+        return fmt(lang.JSONFMT_INVALID_JSON, ({ message: caughtError18.message }));
+      }
+    }],
+    ["jsonmin", () => lang.JSONMIN_DESC, "<json>", ({ input }) => {
+      try {
+        return JSON.stringify(JSON.parse(input));
+      }
+      catch (caughtError19) {
+        return fmt(lang.JSONFMT_INVALID_JSON, ({ message: caughtError19.message }));
+      }
+    }],
+    ["baseconv", () => lang.BASECONV_DESC, "<number> <from> <to>  e.g. ff 16 2", ({ args }) => {
+      const [num, from, to] = [args[0], parseInt(args[1], 10), parseInt(args[2], 10)];
+      if (!num || ![from, to].every(item => item >= 2 && item <= 36))
+        return lang.BASECONV_USAGE_BASECONV_NUMBER_FROM;
+      const functiontoStringnativecode = parseBase(num, from);
+      return (functiontoStringnativecode === (null)) ? fmt(lang.BASECONV_IS_NOT_A_VALID, ({ num, from })) : fmt(lang.BASECONV_BASE_BASE, ({
+        num,
+        from,
+        v3: functiontoStringnativecode.toString(to).toUpperCase(),
+        to
+      }));
+    }],
+    ["roman", () => lang.ROMAN_DESC, "<number or numeral>", ({ input }) => {
+      const uppercaseText = input.trim().toUpperCase();
+      if (/^\d+$/.test(uppercaseText)) {
+        {
+          const numericValue = Number(uppercaseText);
+          return numericValue >= 1 && numericValue <= 3999 ? "".concat(numericValue, " = *").concat(toRoman(numericValue), "*") : lang.ROMAN_USE_A_NUMBER_FROM;
+        }
+      }
+      if (/^[IVXLCDM]+$/.test(uppercaseText)) {
+        const sourceData = fromRoman(uppercaseText);
+        return ((toRoman(sourceData)) === uppercaseText) ? "".concat(uppercaseText, " = *").concat(sourceData, "*") : lang.ROMAN_NOT_A_VALID_ROMAN;
+      }
+      return lang.ROMAN_GIVE_A_NUMBER_OR;
+    }],
+    ["numword", () => lang.NUMWORD_DESC, "<number>", ({ input }) => {
+      const trimmedText = input.replace(/,/g, "").trim();
+      if (!/^-?\d+$/.test(trimmedText))
+        return lang.NUMWORD_GIVE_A_WHOLE_NUMBER;
+      const numericValue = Number(trimmedText);
+      if (!Number.isSafeInteger(numericValue) || (Math.abs(numericValue) >= 1000000000000000))
+        return lang.NUMWORD_NUMBER_TOO_LARGE_MAX;
+      const words = (((numericValue < 0) ? "minus " : "") + toWords(Math.abs(numericValue)));
+      return fmt(lang.NUMWORD_INDIAN_INTL, {
+        words,
+        v2: Math.abs(numericValue).toLocaleString("en-IN"),
+        v3: Math.abs(numericValue).toLocaleString("en-US")
+      });
+    }],
+    ["isprime", () => lang.ISPRIME_DESC, "<number>", ({ args }) => {
+      const n = Number(args[0]);
+      if (!Number.isSafeInteger(n) || (n < 2) || (n > 1000000000000))
+        return lang.ISPRIME_GIVE_A_WHOLE_NUMBER;
+      for (let d = 2; (((d * d)) <= n); d += (d === 2) ? 1 : 2)
+        if ((((n % d)) === 0))
+          return fmt(lang.ISPRIME_IS_NOT_PRIME_DIVISIBLE, ({ n, d }));
+      return fmt(lang.ISPRIME_IS_PRIME, ({ n }));
+    }],
+    ["factors", () => lang.FACTORS_DESC, "<number>", ({ args }) => {
+      let numericValue2 = Number(args[0]);
+      if (!Number.isSafeInteger(numericValue2) || (numericValue2 < 2) || (numericValue2 > 1000000000000))
+        return lang.ISPRIME_GIVE_A_WHOLE_NUMBER;
+      const sourceData = numericValue2, 
+        plugins = [];
+      for (let index = 2; index * index <= numericValue2; index += (index === 2) ? 1 : 2) {
+        let index2 = 0;
+        while ((((numericValue2 % index)) === 0)) {
+          numericValue2 /= index, index2++;
+        }
+        if (index2)
+          plugins.push(index2 > 1 ? "".concat(index, "^").concat(index2) : "".concat(index));
+      }
+      if ((numericValue2 > 1))
+        plugins.push("".concat(numericValue2));
+      return "".concat(sourceData, " = ").concat(plugins.join(" × "));
+    }],
+    ["gcd", () => lang.GCD_DESC, "<n1> <n2> ...", ({ input }) => {
+      const items = nums(input);
+      if ((items.length < 2) || !items.every(Number.isSafeInteger))
+        return lang.GCD_GIVE_AT_LEAST_TWO;
+      const helper = (input2, input3) => input3 ? helper(input3, input2 % input3) : Math.abs(input2);
+      return fmt(lang.GCD_GCD, ({ v1: items.reduce(helper) }));
+    }],
+    ["lcm", () => lang.LCM_DESC, "<n1> <n2> ...", ({ input }) => {
+      const items = nums(input);
+      if (items.length < 2 || !items.every(item => Number.isSafeInteger(item) && item !== 0))
+        return lang.LCM_GIVE_AT_LEAST_TWO;
+      const helper = (input2, input3) => input3 ? helper(input3, input2 % input3) : Math.abs(input2), 
+        l = items.reduce((input2, input3) => Math.abs(input2 * input3) / helper(input2, input3));
+      return Number.isSafeInteger(l) ? fmt(lang.LCM_LCM, ({ l })) : lang.LCM_RESULT_IS_TOO_LARGE;
+    }],
+    ["fib", () => lang.FIB_DESC, "<n>", ({ args }) => {
+      const n2 = parseInt(args[0], 10);
+      if (!Number.isInteger(n2) || (n2 < 0) || n2 > 1000)
+        return lang.FIB_GIVE_N_BETWEEN_0;
+      const plugins = [];
+      let [sourceData, sourceData2] = [0x0n, 0x1n];
+      for (let index = 0; (index < 12); index++) {
+        (plugins.push(sourceData), [sourceData, sourceData2] = [sourceData2, (sourceData + sourceData2)]);
+      }
+      let [sourceData3, sourceData4] = [0x0n, 0x1n];
+      for (let index2 = 0; (index2 < n2); index2++)
+        [sourceData3, sourceData4] = [sourceData4, (sourceData3 + sourceData4)];
+      return fmt(lang.FIB_F_FIRST_TERMS, ({
+        n: n2,
+        v2: sourceData3.toString(),
+        v3: plugins.join(", ")
+      }));
+    }],
+    ["factorial", () => lang.FACTORIAL_DESC, "<n>", ({ args }) => {
+      const sourceData = parseInt(args[0], 10);
+      if (!Number.isInteger(sourceData) || (sourceData < 0) || (sourceData > 200))
+        return lang.FACTORIAL_GIVE_N_BETWEEN_0;
+      let sourceData2 = 0x1n;
+      for (let sourceData3 = 0x2n; sourceData3 <= BigInt(sourceData); sourceData3++)
+        sourceData2 *= sourceData3;
+      return "".concat(sourceData, "! = *").concat(sourceData2.toString(), "*");
+    }],
+    ["percent", () => lang.PERCENT_DESC, "<x> <y> | change <old> <new>", ({ args }) => {
+      if (args[0] || "".toLowerCase() === "change") {
+        const [sourceData, sourceData2] = [Number(args[1]), Number(args[2])];
+        if (!Number.isFinite(sourceData) || !Number.isFinite(sourceData2) || sourceData === 0)
+          return lang.PERCENT_USAGE_PERCENT_CHANGE_OLD;
+        const sourceData3 = (((sourceData2 - sourceData) / Math.abs(sourceData)) * 100);
+        return "".concat(sourceData, " → ").concat(sourceData2, ": *")["concat"]((sourceData3 >= 0) ? "+" : "")["concat"](fmtNum(sourceData3), "%* ").concat((sourceData3 >= 0) ? "📈" : "📉");
+      }
+      const [sourceData4, sourceData5] = [Number(args[0]), Number(args[1])];
+      if (!Number.isFinite(sourceData4) || !Number.isFinite(sourceData5))
+        return lang.PERCENT_USAGE_PERCENT_X_Y;
+      return fmt(lang.PERCENT_OF_IS_OF, {
+        v1: fmtNum(sourceData4),
+        v2: fmtNum(sourceData5),
+        v3: fmtNum(((((sourceData4 * sourceData5)) / 100)), 4),
+        v4: (sourceData5 === 0) ? "∞" : fmtNum(((((sourceData4 / sourceData5)) * 100)), 4)
+      });
+    }],
+    ["average", () => lang.AVERAGE_DESC, "<n1> <n2> ...", ({ input }) => {
+      const items = nums(input);
+      if (!allFinite(items))
+        return lang.AVERAGE_GIVE_NUMBERS_SEPARATED_BY;
+      const sortedItems2 = [...items].sort((input2, input3) => input2 - input3), 
+        sourceData = items.reduce((input2, input3) => input2 + input3, 0), 
+        sourceData2 = Math.floor((sortedItems2.length / 2)), 
+        sourceData3 = (sortedItems2.length % 2) ? sortedItems2[sourceData2] : (((sortedItems2[(sourceData2 - 1)] + sortedItems2[sourceData2])) / 2);
+      return (fmt(lang.AVERAGE_COUNT_SUM_MEAN_MEDIAN, ({
+        length: items.length,
+        v2: fmtNum(sourceData, 4),
+        v3: fmtNum(((sourceData / items.length)), 4),
+        v4: fmtNum(sourceData3, 4),
+        v5: sortedItems2[0],
+        v6: sortedItems2[sortedItems2.length - 1]
+      })));
+    }],
+    ["emi", () => lang.EMI_DESC, "<principal> <rate%> <years>", ({ args }) => {
+      const [sourceData, sourceData2, sourceData3] = args.map(Number);
+      if (![sourceData, sourceData2, sourceData3].every(Number.isFinite) || sourceData <= 0 || (sourceData2 < 0) || (sourceData3 <= 0))
+        return lang.EMI_USAGE_EMI_PRINCIPAL_RATE;
+      const n3 = Math.round((sourceData3 * 12)), 
+        sourceData4 = ((sourceData2 / 12) / 100), 
+        sourceData5 = (sourceData4 === 0) ? (sourceData / n3) : sourceData * sourceData4 * (((1 + sourceData4)) ** n3) / (((1 + sourceData4) ** n3) - 1), 
+        sourceData6 = (sourceData5 * n3);
+      return (fmt(lang.EMI_MONTHLY_EMI_MONTHS_TOTAL, ({
+        v1: money(sourceData5),
+        n: n3,
+        v3: money(sourceData6),
+        v4: money(((sourceData6 - sourceData)))
+      })));
+    }],
+    ["discount", () => lang.DISCOUNT_DESC, "<price> <discount%>", ({ args }) => {
+      const [sourceData, sourceData2] = args.map(Number);
+      if (![sourceData, sourceData2].every(Number.isFinite) || (sourceData < 0) || (sourceData2 < 0) || (sourceData2 > 100))
+        return lang.DISCOUNT_USAGE_DISCOUNT_PRICE_DISCOUNT;
+      return fmt(lang.DISCOUNT_YOU_SAVE_FINAL_PRICE, {
+        v1: money((((sourceData * sourceData2) / 100))),
+        v2: money(((sourceData - ((sourceData * sourceData2) / 100))))
+      });
+    }],
+    ["tip", () => lang.TIP_DESC, "<bill> <tip%> [people]", ({ args }) => {
+      const [sourceData, sourceData2] = [Number(args[0]), Number(args[1])], 
+        people = Math.max(parseInt(args[2], 10) || 1, 1);
+      if (![sourceData, sourceData2].every(Number.isFinite) || (sourceData < 0) || (sourceData2 < 0))
+        return lang.TIP_USAGE_TIP_BILL_TIP;
+      const sourceData3 = (((sourceData * sourceData2)) / 100);
+      return (fmt(lang.TIP_TIP_TOTAL_PER_PERSON, ({
+        v1: money(sourceData3),
+        v2: money(((sourceData + sourceData3))),
+        people,
+        v4: money(((((sourceData + sourceData3)) / people)))
+      })));
+    }],
+    ["bmi", () => lang.BMI_DESC, "<kg> <cm>", ({ args }) => {
+      const [sourceData, sourceData2] = args.map(Number);
+      if (![sourceData, sourceData2].every(Number.isFinite) || (sourceData < 2) || (sourceData > 500) || (sourceData2 < 50) || sourceData2 > 260)
+        return lang.BMI_USAGE_BMI_WEIGHT_KG;
+      const sourceData3 = sourceData / (sourceData2 / 100) ** 2, 
+        cat2 = (sourceData3 < 18.5) ? lang.BMI_UNDERWEIGHT : (sourceData3 < 25) ? lang.BMI_NORMAL : (sourceData3 < 30) ? lang.BMI_OVERWEIGHT : lang.BMI_OBESE;
+      return fmt(lang.BMI_BMI_CATEGORY_GENERAL_GUIDE, { v1: sourceData3.toFixed(1), cat: cat2 });
+    }],
+    ["age", () => lang.AGE_DESC, "<dd-mm-yyyy>", ({ input }) => {
+      const sourceData = parseDate(input), 
+        sourceData2 = todayUTC();
+      if (!sourceData || (sourceData > sourceData2))
+        return lang.AGE_GIVE_A_VALID_PAST;
+      let y = (sourceData2.getUTCFullYear() - sourceData.getUTCFullYear()), 
+        mo = (sourceData2.getUTCMonth() - sourceData.getUTCMonth()), 
+        d2 = (sourceData2.getUTCDate() - sourceData.getUTCDate());
+      if ((d2 < 0)) {
+        mo--, d2 += new Date(Date.UTC(sourceData2.getUTCFullYear(), sourceData2.getUTCMonth(), 0)).getUTCDate();
+      }
+      if ((mo < 0)) {
+        y--, mo += 12;
+      }
+      let date = new Date(Date.UTC(sourceData2.getUTCFullYear(), sourceData.getUTCMonth(), sourceData.getUTCDate()));
+      if ((date < sourceData2))
+        date = new Date(Date.UTC((sourceData2.getUTCFullYear() + 1), sourceData.getUTCMonth(), sourceData.getUTCDate()));
+      return fmt(lang.AGE_YEARS_MONTHS_DAYS_TOTAL, ({
+        y,
+        mo,
+        d: d2,
+        v4: Math.floor((((sourceData2 - sourceData)) / DAY)),
+        v5: lang.WEEKDAYS[sourceData.getUTCDay()],
+        v6: Math.round(((date - sourceData2) / DAY))
+      }));
+    }],
+    ["daysleft", () => lang.DAYSLEFT_DESC, "<dd-mm-yyyy>", ({ input }) => {
+      const sourceData = parseDate(input);
+      if (!sourceData)
+        return lang.DAYSLEFT_GIVE_A_VALID_DATE;
+      const diff2 = Math.round((((sourceData - (todayUTC()))) / DAY)), 
+        day = lang.WEEKDAYS[sourceData.getUTCDay()];
+      if (diff2 === 0)
+        return fmt(lang.DAYSLEFT_THAT_IS_TODAY, ({ day }));
+      return (diff2 > 0) ? fmt(lang.DAYSLEFT_DAYS_LEFT, ({ diff: diff2, day })) : fmt(lang.DAYSLEFT_IT_WAS_DAYS_AGO, { v1: -diff2, day });
+    }],
+    ["timein", () => lang.TIMEIN_DESC, "<city / timezone>  e.g. dubai, Asia/Tokyo", ({ input }) => {
+      const sourceData = input.trim().toLowerCase().replace(/\s+/g, ""), 
+        timeZone2 = TZ_ALIAS[sourceData] || input.trim().replace(/\s+/g, "_");
+      try {
+        {
+          const sourceData2 = new Intl.DateTimeFormat("en-GB", {
+            "timeZone": timeZone2,
+            "weekday": "long",
+            "day": "2-digit",
+            "month": "short",
+            "year": "numeric",
+            "hour": "2-digit",
+            "minute": "2-digit",
+            "second": "2-digit",
+            "hour12": true,
+            "timeZoneName": "short"
+          }).format(new Date());
+          return "🕒 *".concat(timeZone2, "*\n").concat(sourceData2);
+        }
+      }
+      catch {
+        return (fmt(lang.TIMEIN_UNKNOWN_TIMEZONE_USE_NAMES, ({ v1: Object.keys(TZ_ALIAS).slice(0, 14).join(", ") })));
+      }
+    }],
+    ["epoch", () => lang.EPOCH_DESC, "[number | dd-mm-yyyy]", ({ input }) => {
+      if (!input) {
+        {
+          const n4 = Date.now();
+          return fmt(lang.EPOCH_SECONDS_MILLIS, ({ v1: Math.floor((n4 / 1000)), n: n4 }));
+        }
+      }
+      if (/^-?\d+$/.test(input)) {
+        let numericValue = Number(input);
+        if (Math.abs(numericValue) < 100000000000)
+          numericValue *= 1000;
+        const date = new Date(numericValue);
+        return Number.isNaN(date.getTime()) ? lang.EPOCH_INVALID_TIMESTAMP : "".concat(date.toISOString(), "\n_").concat(date.toUTCString(), "_");
+      }
+      const sourceData = parseDate(input);
+      return sourceData ? fmt(lang.EPOCH_00_00_UTC, { input, v2: (sourceData.getTime() / 1000) }) : lang.EPOCH_GIVE_A_UNIX_NUMBER;
+    }],
+    ["convert", () => lang.CONVERT_DESC, "<value> <from> <to>  e.g. 5 km mi", ({ args }) => {
+      const numericValue = Number(args[0]), 
+        [text, text2] = [args[1], args[2]];
+      if (!Number.isFinite(numericValue) || !text || !text2)
+        return lang.CONVERT_USAGE_CONVERT_VALUE_FROM;
+      const [items, items2] = [text.toLowerCase(), text2.toLowerCase()];
+      if (toC[items] && toC[items2] && (items.length === 1) && (items2.length === 1)) {
+        {
+          const sourceData = fromC[items2](toC[items](numericValue));
+          return "".concat(fmtNum(numericValue, 4), " °")["concat"](items.toUpperCase(), " = *")["concat"](fmtNum(sourceData, 4), " °").concat(items2.toUpperCase(), "*");
+        }
+      }
+      const [sourceData2, sourceData3] = [findUnit(text), findUnit(text2)];
+      if (!sourceData2 || !sourceData3)
+        return fmt(lang.CONVERT_UNKNOWN_UNIT, ({ v1: !sourceData2 ? text : text2 }));
+      if ((sourceData2.cat !== sourceData3.cat))
+        return fmt(lang.CONVERT_CANNOT_CONVERT_TO, {
+          cat: sourceData2.cat,
+          unit: sourceData2.unit,
+          cat2: sourceData3.cat,
+          unit2: sourceData3.unit
+        });
+      const sourceData4 = ((numericValue * sourceData2.factor) / sourceData3.factor);
+      return "".concat(fmtNum(numericValue, 6), " ").concat(sourceData2.unit, " = *")["concat"](Number(sourceData4.toPrecision(10)), " ").concat(sourceData3.unit, "*");
+    }],
+    ["color", () => lang.COLOR_DESC, "<#hex | r g b>", ({ input }) => {
+      let r, 
+        g, 
+        b;
+      const items = input.trim().replace(/^#/, "");
+      if (/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(items)) {
+        const sourceData = items.length === 3 ? [...items].map(item => item + item).join("") : items;
+        [r, g, b] = [0, 2, 4].map(item => parseInt(sourceData.slice(item, item + 2), 16));
+      }
+      else {
+        const items2 = nums(input.replace(/rgb|\(|\)/gi, " "));
+        if ((items2.length !== 3) || !items2.every(item => Number.isInteger(item) && item >= 0 && item <= 255))
+          return lang.COLOR_GIVE_A_HEX_LIKE;
+        [r, g, b] = items2;
+      }
+      const [sourceData2, sourceData3, sourceData4] = [r, g, b].map(item => item / 255), 
+        sourceData5 = Math.max(sourceData2, sourceData3, sourceData4), 
+        sourceData6 = Math.min(sourceData2, sourceData3, sourceData4), 
+        sourceData7 = ((sourceData5 + sourceData6) / 2), 
+        sourceData8 = (sourceData5 - sourceData6), 
+        sourceData9 = (sourceData8 === 0) ? 0 : (sourceData8 / ((1 - Math.abs((2 * sourceData7) - 1))));
+      let h = 0;
+      if (sourceData8)
+        h = sourceData5 === sourceData2 ? (((((sourceData3 - sourceData4)) / sourceData8)) % 6) : sourceData5 === sourceData3 ? (((sourceData4 - sourceData2) / sourceData8) + 2) : ((((sourceData2 - sourceData3) / sourceData8)) + 4);
+      h = Math.round(((h * 60) + 360) % 360);
+      const hexOut = ("#" + ([r, g, b].map(item => item.toString(16).padStart(2, "0"))["join"]("").toUpperCase()));
+      return fmt(lang.COLOR_HEX_RGB_RGB_HSL, {
+        hexOut,
+        r,
+        g,
+        b,
+        h,
+        v6: Math.round((sourceData9 * 100)),
+        v7: Math.round(sourceData7 * 100)
+      });
+    }],
+    ["zodiac", () => lang.ZODIAC_DESC, "<dd-mm[-yyyy]>", ({ input }) => {
+      const matches3 = input.trim().match(/^(\d{1,2})[-/.](\d{1,2})(?:[-/.]\d{4})?$/);
+      if (!matches3)
+        return lang.ZODIAC_GIVE_A_DATE_LIKE;
+      const [sourceData, sourceData2] = [Number(matches3[1]), Number(matches3[2])], 
+        date = new Date(Date.UTC(2000, (sourceData2 - 1), sourceData));
+      if (date.getUTCMonth() !== sourceData2 - 1 || (date.getUTCDate() !== sourceData))
+        return lang.ZODIAC_THAT_DATE_DOES_NOT;
+      return "✨ ".concat(sourceData, "-").concat(sourceData2, ": *").concat(zodiacOf(sourceData2, sourceData), "*");
+    }],
+    ["leapyear", () => lang.LEAPYEAR_DESC, "<year>", ({ args }) => {
+      const y2 = parseInt(args[0], 10);
+      if (!Number.isInteger(y2) || (y2 < 1))
+        return lang.LEAPYEAR_GIVE_A_VALID_YEAR;
+      return (((y2 % 4)) === 0) && (((y2 % 100)) !== 0) || (((y2 % 400)) === 0) ? fmt(lang.LEAPYEAR_IS_A_LEAP_YEAR, ({ y: y2 })) : fmt(lang.LEAPYEAR_IS_NOT_A_LEAP, ({ y: y2 }));
+    }]
+  ]);
+}
+{
+  const axios = require("axios"), 
+    { register } = require("../lib/helpers/kit"), 
+    { getString, fmt } = require("../lib/lang/lang"), 
+    lang = getString("web"), 
+    http = axios.create({
+    timeout: 15000,
+    headers: { "User-Agent": "Cosmo-Bot/1.0" },
+    validateStatus: () => true
+  }), 
+    clip = (text, maxLength) => String(text).length > maxLength ? "".concat(String(text).slice(0, maxLength - 1).trim(), "…") : String(text), 
+    NOT_FOUND = Symbol("not-found");
+  async function getJson(input, input2) {
+    const graphqlResponse = await http.get(input, { params: input2 });
+    if ((graphqlResponse.status === 404))
+      return NOT_FOUND;
+    if ((graphqlResponse.status >= 400))
+      throw new Error("HTTP ".concat(graphqlResponse.status));
+    return graphqlResponse.data;
+  }
+  const guard = input => async (input2) => {
+    try {
+      return await input(input2);
+    }
+    catch (caughtError20) {
+      return (fmt(lang.GUARD_THE_SERVICE_IS_NOT, ({ v1: clip(caughtError20.message, 60) })));
+    }
+  }, 
+    COINS = {
+    btc: "bitcoin",
+    eth: "ethereum",
+    usdt: "tether",
+    bnb: "binancecoin",
+    sol: "solana",
+    xrp: "ripple",
+    doge: "dogecoin",
+    ada: "cardano",
+    trx: "tron",
+    ton: "the-open-network",
+    matic: "matic-network",
+    ltc: "litecoin",
+    dot: "polkadot",
+    shib: "shiba-inu"
+  };
+  register("web", [
+    ["wiki", () => lang.WIKI_DESC, "<topic>", guard(async ({ input }) => {
+      const result = await getJson("https://en.wikipedia.org/w/api.php", {
+        action: "opensearch",
+        search: input,
+        limit: 1,
+        format: "json",
+        redirects: "resolve"
+      }), 
+        title = Array.isArray(result) && result[1] && result[1][0];
+      if (!title)
+        return (fmt(lang.WIKI_NO_WIKIPEDIA_ARTICLE_FOUND, ({ input })));
+      const result2 = await getJson("https://en.wikipedia.org/api/rest_v1/page/summary/".concat(encodeURIComponent(title.replace(/ /g, "_"))));
+      if ((result2 === NOT_FOUND) || !result2.extract)
+        return fmt(lang.WIKI_NO_SUMMARY_AVAILABLE_FOR, ({ title }));
+      return "📖 *".concat(result2.title, "*\n").concat(clip(result2.extract, 1000), "\n\n🔗 ")["concat"](result2.content_urls?.mobile?.["page"] || result2.content_urls?.desktop?.["page"] || "").trim();
+    })],
+    ["define", () => lang.DEFINE_DESC, "<word>", guard(async ({ args }) => {
+      const word = args[0], 
+        result = await (getJson(("https://api.dictionaryapi.dev/api/v2/entries/en/".concat(encodeURIComponent(word)))));
+      if ((result === NOT_FOUND) || !Array.isArray(result) || !result[0])
+        return fmt(lang.DEFINE_NO_DEFINITION_FOUND_FOR, { word });
+      const selectedValue = result[0], 
+        sourceData = selectedValue.phonetic || selectedValue.phonetics?.find(input => input.text)?.text || "", 
+        mappedItems3 = (selectedValue.meanings || []).slice(0, 3).map(item => {
+        const service = item.definitions?.[0];
+        return "*".concat(item.partOfSpeech, "* — ").concat(clip((service?.definition || ""), 200)).concat(service?.example ? "\n_“".concat(clip(service.example, 120), "”_") : "");
+      });
+      return "📚 *".concat(selectedValue.word, "* ").concat(sourceData, "\n\n").concat(mappedItems3.join("\n\n"));
+    })],
+    ["country", () => lang.COUNTRY_DESC, "<country name>", guard(async ({ input }) => {
+      const result = await (getJson(("https://restcountries.com/v3.1/name/".concat(encodeURIComponent(input))), ({ fields: "name,capital,region,subregion,population,area,languages,currencies,flag,cca2,timezones,idd" })));
+      if ((result === NOT_FOUND) || !Array.isArray(result) || !result.length)
+        return fmt(lang.COUNTRY_COUNTRY_NOT_FOUND, { input });
+      const selectedValue = result[0], 
+        filePath7 = Object.values(selectedValue.currencies || {}).map(pluginCommand3 => "".concat(pluginCommand3.name, " (").concat(pluginCommand3.symbol || "", ")")).join(", "), 
+        dial = selectedValue.idd?.root ? "".concat(selectedValue.idd.root).concat((selectedValue.idd.suffixes || [])[0] || "") : "—";
+      return (fmt(lang.COUNTRY_OFFICIAL_CAPITAL_REGION_POPULA, ({
+        v1: selectedValue.flag || "🌍",
+        common: selectedValue.name.common,
+        cca2: selectedValue.cca2,
+        official: selectedValue.name.official,
+        v5: selectedValue.capital || ["—"].join(", "),
+        region: selectedValue.region,
+        v7: selectedValue.subregion ? " / ".concat(selectedValue.subregion) : "",
+        v8: (Number(selectedValue.population)).toLocaleString("en-US"),
+        v9: (Number(selectedValue.area)).toLocaleString("en-US"),
+        v10: Object.values(selectedValue.languages || {}).join(", ") || "—",
+        v11: (filePath7 || "—"),
+        dial,
+        v13: (selectedValue.timezones || []).slice(0, 3).join(", ")
+      })));
+    })],
+    ["currency", () => lang.CURRENCY_DESC, "<amount> <from> <to>  e.g. 100 usd inr", guard(async ({ args }) => {
+      const functiontoLocaleStringnativecode2 = Number(args[0]), 
+        [from2, to2] = [args[1] || "".toUpperCase(), args[2] || "".toUpperCase()];
+      if (!Number.isFinite(functiontoLocaleStringnativecode2) || !/^[A-Z]{3}$/.test(from2) || !/^[A-Z]{3}$/.test(to2))
+        return lang.CURRENCY_USAGE_CURRENCY_AMOUNT_FROM;
+      const result = await getJson("https://api.frankfurter.app/latest", ({
+        amount: functiontoLocaleStringnativecode2,
+        from: from2,
+        to: to2
+      }));
+      if (result === NOT_FOUND || !result?.rates || (result.rates[to2] === undefined))
+        return lang.CURRENCY_UNSUPPORTED_CURRENCY_PAIR;
+      return fmt(lang.CURRENCY_RATE_DATE, ({
+        v1: functiontoLocaleStringnativecode2.toLocaleString("en-US"),
+        from: from2,
+        v3: Number(result.rates[to2]).toLocaleString("en-US", { maximumFractionDigits: 4 }),
+        to: to2,
+        date: result.date
+      }));
+    })],
+    ["crypto", () => lang.CRYPTO_DESC, "<btc | eth | coin id>", guard(async ({ args }) => {
+      const normalizedText = args[0].toLowerCase(), 
+        id = COINS[normalizedText] || normalizedText, 
+        result = await getJson("https://api.coingecko.com/api/v3/simple/price", ({
+        ids: id,
+        vs_currencies: "usd,inr",
+        include_24hr_change: "true"
+      })), 
+        sourceData = result && (result !== NOT_FOUND) ? result[id] : null;
+      if (!sourceData)
+        return fmt(lang.CRYPTO_COIN_NOT_FOUND_TRY, ({ v1: args[0] }));
+      const sourceData2 = sourceData.usd_24h_change;
+      return (fmt(lang.CRYPTO_USD_INR, ({
+        id,
+        v2: Number(sourceData.usd).toLocaleString("en-US"),
+        v3: (Number(sourceData.inr)).toLocaleString("en-IN"),
+        v4: ((typeof sourceData2) === "number") ? "\n*24h:* ".concat((sourceData2 >= 0) ? "📈 +" : "📉 ").concat(sourceData2.toFixed(2), "%") : ""
+      })));
+    })],
+    ["ipinfo", () => lang.IPINFO_DESC, "<ip address>", guard(async ({ args }) => {
+      const selectedValue = args[0];
+      if (!/^[0-9a-fA-F:.]{3,45}$/.test(selectedValue))
+        return lang.IPINFO_THAT_DOES_NOT_LOOK;
+      const result = await (getJson(("https://ipwho.is/".concat(encodeURIComponent(selectedValue)))));
+      if ((result === NOT_FOUND) || !result || result.success === false)
+        return "❌ ".concat(result?.message || lang.IPINFO_LOOKUP_FAILED);
+      return fmt(lang.IPINFO_LOCATION_ISP_ORG_TIMEZONE, {
+        ip: result.ip,
+        v2: [result.city, result.region, result.country].filter(Boolean).join(", "),
+        v3: result.connection?.isp || "—",
+        v4: result.connection?.org || "—",
+        v5: result.timezone?.id || "—"
+      });
+    })],
+    ["pincode", () => lang.PINCODE_DESC, "<6-digit pincode>", guard(async ({ args }) => {
+      if (!/^\d{6}$/.test(args[0]))
+        return lang.PINCODE_GIVE_A_6_DIGIT;
+      const result = await getJson("https://api.postalpincode.in/pincode/".concat(args[0])), 
+        sourceData = Array.isArray(result) ? result[0] : null;
+      if (!sourceData || sourceData.Status !== "Success" || !sourceData.PostOffice?.length)
+        return fmt(lang.PINCODE_NO_POST_OFFICE_FOUND, ({ v1: args[0] }));
+      const selectedValue = sourceData.PostOffice[0];
+      return "📮 *".concat(args[0], "* — ").concat(selectedValue.District, ", ")["concat"](selectedValue.State, "\n").concat(sourceData.PostOffice.slice(0, 12)["map"](input => "• ".concat(input.Name, " (").concat(input.BranchType, ")")).join("\n"));
+    })],
+    ["ifsc", () => lang.IFSC_DESC, "<IFSC code>", guard(async ({ args }) => {
+      const code = args[0].toUpperCase();
+      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code))
+        return lang.IFSC_INVALID_IFSC_FORMAT_E;
+      const result = await getJson("https://ifsc.razorpay.com/".concat(code));
+      if ((result === NOT_FOUND) || ((typeof result) !== "object"))
+        return fmt(lang.IFSC_IFSC_NOT_FOUND, ({ code }));
+      return fmt(lang.IFSC_BRANCH_IFSC_MICR_ADDRESS, ({
+        BANK: result.BANK,
+        BRANCH: result.BRANCH,
+        IFSC: result.IFSC,
+        v4: result.MICR || "—",
+        ADDRESS: result.ADDRESS,
+        CITY: result.CITY,
+        STATE: result.STATE,
+        v8: result.UPI ? lang.IFSC_YES : lang.IFSC_NO,
+        v9: result.NEFT ? lang.IFSC_YES : lang.IFSC_NO,
+        v10: result.RTGS ? lang.IFSC_YES : lang.IFSC_NO
+      }));
+    })],
+    ["github", () => lang.GITHUB_DESC, "<username>", guard(async ({ args }) => {
+      const result = await (getJson(("https://api.github.com/users/".concat(encodeURIComponent(args[0])))));
+      if ((result === NOT_FOUND) || !result?.login)
+        return fmt(lang.GITHUB_GITHUB_USER_NOT_FOUND, ({ v1: args[0] }));
+      return (fmt(lang.GITHUB_REPOS_FOLLOWERS_FOLLOWING_LOCA, ({
+        v1: result.name || result.login,
+        login: result.login,
+        v3: result.bio ? "".concat(clip(result.bio, 160), "\n") : "",
+        public_repos: result.public_repos,
+        followers: result.followers,
+        following: result.following,
+        v7: result.location || "—",
+        v8: (String(result.created_at)).slice(0, 10),
+        html_url: result.html_url
+      })));
+    })],
+    ["npm", () => lang.NPM_DESC, "<package>", guard(async ({ args }) => {
+      const name = args[0];
+      if (!/^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/i.test(name))
+        return lang.NPM_INVALID_PACKAGE_NAME;
+      const result = await getJson("https://registry.npmjs.org/".concat(name.replace("/", "%2F"), "/latest"));
+      if ((result === NOT_FOUND) || !result?.name)
+        return (fmt(lang.NPM_PACKAGE_NOT_FOUND, ({ name })));
+      return (fmt(lang.NPM_V_LICENSE_INSTALL_NPM, ({
+        name: result.name,
+        version: result.version,
+        v3: clip((result.description || ""), 200),
+        v4: ((typeof result.license) === "string") ? result.license : "—"
+      })));
+    })],
+    ["prayer", () => lang.PRAYER_DESC, "<city> [country]", guard(async ({ args }) => {
+      const city = args[0], 
+        country = args.slice(1).join(" ") || "India", 
+        graphqlResponse = await getJson("https://api.aladhan.com/v1/timingsByCity", ({ city, country })), 
+        sourceData = graphqlResponse && graphqlResponse !== NOT_FOUND ? graphqlResponse.data?.timings : null;
+      if (!sourceData)
+        return fmt(lang.PRAYER_COULD_NOT_FIND_PRAYER, ({ city, country }));
+      const helper = (input, input2) => "*".concat(input, ":* ").concat(sourceData[input2]);
+      return (fmt(lang.PRAYER_PRAYER_TIMES_AH, ({
+        city,
+        country,
+        v3: graphqlResponse.data.date?.readable || "",
+        v4: graphqlResponse.data.date?.["hijri"]?.day || "",
+        v5: graphqlResponse.data.date?.["hijri"]?.["month"]?.en || "",
+        v6: graphqlResponse.data.date?.["hijri"]?.year || "",
+        v7: [
+          (helper(lang.PRAYER_FAJR, "Fajr")),
+          helper(lang.PRAYER_SUNRISE, "Sunrise"),
+          (helper(lang.PRAYER_DHUHR, "Dhuhr")),
+          (helper(lang.PRAYER_ASR, "Asr")),
+          helper(lang.PRAYER_MAGHRIB, "Maghrib"),
+          (helper(lang.PRAYER_ISHA, "Isha"))
+        ].join("\n")
+      })));
+    })],
+    ["quran", () => lang.QURAN_DESC, "<surah:ayah>  e.g. 2:255", guard(async ({ args }) => {
+      const sourceData = args[0] || "".match(/^(\d{1,3})[:.](\d{1,3})$/);
+      if (!sourceData)
+        return lang.QURAN_USAGE_QURAN_SURAH_AYAH;
+      const graphqlResponse = await (getJson("https://api.alquran.cloud/v1/ayah/".concat(sourceData[1], ":").concat(sourceData[2], "/editions/quran-uthmani,en.asad")));
+      if ((graphqlResponse === NOT_FOUND) || (graphqlResponse?.code !== 200) || !Array.isArray(graphqlResponse.data))
+        return lang.QURAN_VERSE_NOT_FOUND_CHECK;
+      const [sourceData2, sourceData3] = graphqlResponse.data;
+      return "📖 *".concat(sourceData2.surah.englishName, "* (")["concat"](sourceData[1], ":")["concat"](sourceData[2], ")\n\n")["concat"](sourceData2.text, "\n\n_").concat(sourceData3?.text || "", "_");
+    })],
+    ["urban", () => LX.URBAN_DICTIONARY_MEANING_OF_A, "<word>", guard(async ({ input }) => {
+      const result = await getJson("https://api.urbandictionary.com/v0/define", { term: input }), 
+        service = (result !== NOT_FOUND) && result?.list?.[0];
+      if (!service)
+        return __fmt(LX.NO_URBAN_DICTIONARY_ENTRY_FOR, ({ v1: clip(input, 40) }));
+      const helper = input2 => String(input2 || "").replace(/[\[\]\r]/g, "");
+      return "📖 *".concat(service.word, "*\n\n").concat((clip(((helper(service.definition))), 700)))["concat"](service.example ? "\n\n💬 _".concat((clip(helper(service.example), 300)), "_") : "", "\n\n👍 ")["concat"](service.thumbs_up, "   👎 ").concat(service.thumbs_down);
+    })],
+    ["anime", () => LX.ANIME_INFO_SCORE_EPISODES_STATUS, "<anime name>", guard(async ({ input }) => {
+      const graphqlResponse = await getJson("https://api.jikan.moe/v4/anime", {
+        q: input,
+        limit: 1,
+        sfw: true
+      }), 
+        response = graphqlResponse !== NOT_FOUND && graphqlResponse?.data?.[0];
+      if (!response)
+        return (__fmt(LX.NO_ANIME_FOUND_FOR, ({ v1: clip(input, 40) })));
+      const eng = response.title_english && response.title_english !== response.title ? " (".concat(response.title_english, ")") : "", 
+        caption2 = __fmt(LX.ANIME_CARD, {
+        title: response.title,
+        eng,
+        score: response.score ?? "—",
+        type: response.type || "—",
+        episodes: response.episodes ?? "?",
+        status: response.status || "—",
+        genres: (response.genres || []).map(pluginCommand4 => pluginCommand4.name).join(", ") || "—",
+        synopsis: clip((response.synopsis || LX.NO_SYNOPSIS), 600),
+        url: response.url
+      }), 
+        url = response.images?.jpg?.large_image_url || response.images?.jpg?.image_url;
+      return url ? { image: { url }, caption: caption2 } : caption2;
+    })],
+    ["book", () => LX.BOOK_INFO_FROM_OPEN_LIBRARY, "<title or author>", guard(async ({ input }) => {
+      const result = await getJson("https://openlibrary.org/search.json", ({
+        q: input,
+        limit: 1,
+        fields: "title,author_name,first_publish_year,number_of_pages_median,subject,cover_i,key,ratings_average"
+      })), 
+        key = result !== NOT_FOUND && result?.docs?.[0];
+      if (!key)
+        return (__fmt(LX.NO_BOOK_FOUND_FOR, ({ v1: clip(input, 40) })));
+      const caption3 = __fmt(LX.BOOK_CARD, {
+        title: key.title,
+        author: (key.author_name || ["—"]).slice(0, 3).join(", "),
+        year: key.first_publish_year || "—",
+        pages: key.number_of_pages_median || "—",
+        rating: key.ratings_average ? key.ratings_average.toFixed(1) : "—",
+        subjects: (key.subject || []).slice(0, 5).join(", ") || "—",
+        key: key.key
+      });
+      return key.cover_i ? {
+        image: { url: "https://covers.openlibrary.org/b/id/".concat(key.cover_i, "-L.jpg") },
+        caption: caption3
+      } : caption3;
+    })],
+    ["tvshow", () => LX.TV_SERIES_INFO_RATING_GENRES, "<show name>", guard(async ({ input }) => {
+      const result = await getJson("https://api.tvmaze.com/search/shows", { q: input }), 
+        response = Array.isArray(result) && result[0]?.show;
+      if (!response)
+        return (__fmt(LX.NO_TV_SHOW_FOUND_FOR, ({ v1: clip(input, 40) })));
+      const trimmedText = String(response.summary || "").replace(/<[^>]+>/g, "").trim(), 
+        caption4 = (__fmt(LX.TVSHOW_CARD, ({
+        name: response.name,
+        rating: response.rating?.average ?? "—",
+        genres: response.genres || [].join(", ") || "—",
+        premiered: response.premiered || "—",
+        status: response.status || "—",
+        language: response.language || "—",
+        plot: clip((trimmedText || LX.NO_SUMMARY), 600),
+        url: response.url
+      }))), 
+        url = response.image?.original || response.image?.medium;
+      return url ? { image: { url }, caption: caption4 } : caption4;
+    })],
+    ["recipe", () => LX.RECIPE_WITH_INGREDIENTS_AND_METHOD, "<dish name>", guard(async ({ input }) => {
+      const result = await getJson("https://www.themealdb.com/api/json/v1/1/search.php", { s: input }), 
+        sourceData = (result !== NOT_FOUND) && result?.meals?.[0];
+      if (!sourceData)
+        return __fmt(LX.NO_RECIPE_FOUND_FOR, ({ v1: clip(input, 40) }));
+      const plugins = [];
+      for (let index = 1; (index <= 20); index++) {
+        const selectedValue = sourceData["strIngredient".concat(index)];
+        if (selectedValue && selectedValue.trim())
+          plugins.push("• ".concat((sourceData["strMeasure".concat(index)] || "").trim(), " ")["concat"](selectedValue.trim()).replace("•  ", "• "));
+      }
+      const caption5 = (((__fmt(LX.RECIPE_CARD, ({
+        name: sourceData.strMeal,
+        meta: [sourceData.strCategory, sourceData.strArea].filter(Boolean).join(" · "),
+        items: plugins.join("\n"),
+        method: clip((sourceData.strInstructions || ""), 900)
+      })))) + "".concat(sourceData.strYoutube ? "\n\n▶️ ".concat(sourceData.strYoutube) : ""));
+      return sourceData.strMealThumb ? { image: { url: sourceData.strMealThumb }, caption: caption5 } : caption5;
+    })],
+    ["cat", () => lang.CAT_DESC, "", guard(async () => {
+      const result = await getJson("https://api.thecatapi.com/v1/images/search"), 
+        url = Array.isArray(result) && result[0]?.url;
+      return url ? { image: { url }, caption: lang.CAT_COSMO } : lang.CAT_NO_CAT_FOUND_RIGHT;
+    })],
+    ["dog", () => lang.DOG_DESC, "", guard(async () => {
+      const result = await getJson("https://dog.ceo/api/breeds/image/random");
+      return result?.status === "success" && result.message ? { image: { url: result.message }, caption: lang.DOG_WOOF } : lang.DOG_NO_DOG_FOUND_RIGHT;
+    })]
+  ]);
+}
+{
+  const { Cosmo, mode } = require("../lib"), 
+    { getString, fmt } = require("../lib/lang/lang"), 
+    lang = getString("fancy"), 
+    UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", 
+    LO = "abcdefghijklmnopqrstuvwxyz", 
+    DG = "0123456789", 
+    cp = input => String.fromCodePoint(input);
+  function block({ up, lo, dg, ex = {} }) {
+    const sourceData = function() {
+      let sourceData2 = true;
+      return function(input, input2) {
+        const sourceData3 = sourceData2 ? function() {
+          {
+            if (input2) {
+              {
+                const sourceData4 = input2.apply(input, arguments);
+                return input2 = null, sourceData4;
+              }
+            }
+          }
+        } : function() { };
+        return sourceData2 = false, sourceData3;
+      };
+    }(), 
+      functiontoStringnativecode2 = (sourceData((this), (function() {
+      if (((functiontoStringnativecode2.bind().toString().indexOf("\n")) !== (-1)))
+        return;
+      return functiontoStringnativecode2.toString().search("(((.+)+)+)+$")["toString"]()["constructor"](functiontoStringnativecode2).search("(((.+)+)+)+$");
+    })));
+    functiontoStringnativecode2();
+    const options = {};
+    if (up)
+      [...UP].forEach((item, item2) => options[item] = cp(up + item2));
+    if (lo)
+      [...LO].forEach((item, item2) => options[item] = cp(lo + item2));
+    if (dg)
+      [...DG].forEach((item, item2) => options[item] = cp(dg + item2));
+    return Object.assign(options, ex);
+  }
+  const pairs = (input, input2) => Object.fromEntries([...input].map((item, item2) => [item, [...input2][item2]])), 
+    convert = (inputPath, outputName) => [...outputName].map(item => inputPath[item] || item).join(""), 
+    combine = input => input2 => [...input2].map(item => item === " " ? item : item + input).join(""), 
+    letters = (input, { cased = false, upper } = {}) => {
+    const sourceData = pairs(LO, input);
+    if (cased)
+      return { ...sourceData, ...upper || {} };
+    return { ...sourceData, ...pairs(UP, input) };
+  }, 
+    M = {
+    Bold: block({
+      up: 119808,
+      lo: 119834,
+      dg: 120782
+    }),
+    Italic: block({
+      up: 119860,
+      lo: 119886,
+      ex: { h: "ℎ" }
+    }),
+    BoldItalic: block({ up: 119912, lo: 119938 }),
+    Script: block({
+      up: 119964,
+      lo: 119990,
+      ex: {
+        B: "ℬ",
+        E: "ℰ",
+        F: "ℱ",
+        H: "ℋ",
+        I: "ℐ",
+        L: "ℒ",
+        M: "ℳ",
+        R: "ℛ",
+        e: "ℯ",
+        g: "ℊ",
+        o: "ℴ"
+      }
+    }),
+    BoldScript: block({ up: 120016, lo: 120042 }),
+    Fraktur: block({
+      up: 120068,
+      lo: 120094,
+      ex: {
+        C: "ℭ",
+        H: "ℌ",
+        I: "ℑ",
+        R: "ℜ",
+        Z: "ℨ"
+      }
+    }),
+    BoldFraktur: block({ up: 120172, lo: 120198 }),
+    DoubleStruck: block({
+      up: 120120,
+      lo: 120146,
+      dg: 120792,
+      ex: {
+        C: "ℂ",
+        H: "ℍ",
+        N: "ℕ",
+        P: "ℙ",
+        Q: "ℚ",
+        R: "ℝ",
+        Z: "ℤ"
+      }
+    }),
+    Sans: block({
+      up: 120224,
+      lo: 120250,
+      dg: 120802
+    }),
+    SansBold: block({
+      up: 120276,
+      lo: 120302,
+      dg: 120812
+    }),
+    SansItalic: block({ up: 120328, lo: 120354 }),
+    SansBoldItalic: block({ up: 120380, lo: 120406 }),
+    Mono: block({
+      up: 120432,
+      lo: 120458,
+      dg: 120822
+    }),
+    Circled: block({
+      up: 9398,
+      lo: 9424,
+      ex: {
+        0: "⓪",
+        ...Object.fromEntries([..."123456789"].map((item, item2) => [item, cp(9312 + item2)]))
+      }
+    }),
+    Fullwidth: block({
+      up: 65313,
+      lo: 65345,
+      dg: 65296
+    }),
+    BlackCircled: block({ up: 127312, lo: 127312 }),
+    Squared: block({ up: 127280, lo: 127280 }),
+    BlackSquared: block({ up: 127344, lo: 127344 }),
+    Parenthesized: block({ up: 127248, lo: 9372 }),
+    SmallCaps: ((() => {
+      const text = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ";
+      return { ...pairs(LO, text), ...pairs(UP, text) };
+    })()),
+    Superscript: {
+      ...pairs(UP, "ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾꟴᴿˢᵀᵁⱽᵂˣʸᶻ"),
+      ...pairs(LO, "ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᑫʳˢᵗᵘᵛʷˣʸᶻ"),
+      ...pairs(DG, "⁰¹²³⁴⁵⁶⁷⁸⁹")
+    },
+    Subscript: {
+      ...pairs(LO, "ₐbcdₑfgₕᵢⱼₖₗₘₙₒₚqᵣₛₜᵤᵥwₓyz"),
+      ...pairs(UP, "ₐbcdₑfgₕᵢⱼₖₗₘₙₒₚqᵣₛₜᵤᵥwₓyz"),
+      ...pairs(DG, "₀₁₂₃₄₅₆₇₈₉")
+    },
+    Mini: letters("ǟɮƈɖɛʄɢɧɨʝӄʟʍռօքզཞʂɬʉʋաҳʏʐ"),
+    Kata: letters("ﾑ乃ᄃり乇ｷムんﾉﾌズﾚﾶ刀のｱゐ尺丂ｲひ√Wﾒﾘ乙"),
+    Kanji: letters("卂乃匚刀乇下厶卄工丁长乚从ん口尸㔿尺丂ㄒ凵リ山乂丫乙"),
+    Cherokee: letters("ꭺᏰᏟᎠᏋᎦᏀᏂᎥᎫᏦᏝᎷᏁᎧᎮᏩᏒᏕᏖᏬᏉᏇጀᎩᏃ"),
+    Canadian: letters("ᗩᗷᑕᗪEᖴGᕼIᒍKᒪᗰᑎOᑭᑫᖇᔕTᑌᐯᗯ᙭Yᘔ"),
+    Tiny: letters("ǟɮƈɖɛʄɢɦɨʝӄʟʍռօքզʀֆȶʊʋաӼʏʐ"),
+    Cased: letters("αႦƈԃҽϝɠԋιʝƙʅɱɳσρϙɾʂƚυʋɯxყȥ", { cased: true }),
+    Coin: letters("₳฿₵ĐɆ₣₲ⱧłJ₭Ⱡ₥₦Ø₱QⱤ₴₮ɄV₩ӾɎⱫ"),
+    Cyr: letters("αв¢∂єƒgнιנкℓмησρqяѕтυνωχуz"),
+    Armenian: letters("ɑҍçժҽբցհìյκƖʍղօթգɾʂէմѵա×վՀ", { cased: true, upper: { T: "Ͳ" } }),
+    Greek: letters("ΛßϾDΣFGΉIJKႨMΠӨPǪЯƧƬƱVƜXYZ"),
+    Thai: letters("ค๖¢໓єŦງђเวкɭ๓ภ๏קợгรՇยνฬאץչ"),
+    Tai: letters("ꪖ᥇ᥴᦔꫀᠻᧁꫝᎥꪝᛕꪶꪑꪀꪮρꪉ᥅ᦓꪻꪊꪜꪲ᥊ꪗɀ"),
+    Yi: letters("ꍏꌃꉓꀸꍟꎇꁅꃅꀤꀭꀘ꒒ꂵꈤꂦꉣꆰꋪꌗ꓄ꀎ꒦ꅏꇓꌩꁴ"),
+    ItalicGreek: {
+      ...pairs(UP, "𝛢𝛣𝐶𝐷𝛯𝐹𝐺𝛨𝛪𝐽𝛫𝐿𝛭𝛮𝛰𝛲𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝛸𝛶𝛧"),
+      ...pairs(LO, "𝛢𝛣𝐶𝐷𝛯𝐹𝐺𝛨𝛪𝐽𝛫𝐿𝛭𝛮𝛰𝛲𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝛸𝛶𝛧")
+    },
+    BoldGreek: {
+      ...pairs(UP, "𝚨𝚩𝐂𝐃𝚵𝐅𝐆𝚮𝚰𝐉𝚱𝐋𝚳𝚴𝚶𝚸𝐐𝚪𝐒𝚻𝐔𝐕𝐖𝚾𝚼𝚭"),
+      ...pairs(LO, "𝚨𝚩𝐂𝐃𝚵𝐅𝐆𝚮𝚰𝐉𝚱𝐋𝚳𝚴𝚶𝚸𝐐𝚪𝐒𝚻𝐔𝐕𝐖𝚾𝚼𝚭")
+    }
+  }, 
+    f = input => input2 => convert(M[input], input2), 
+    macron = text => convert({
+    a: "ā",
+    e: "ē",
+    i: "ī",
+    o: "ō",
+    u: "ū"
+  }, text.toLowerCase()), 
+    circumflex = text => convert({
+    a: "â",
+    e: "ê",
+    i: "î",
+    o: "ô",
+    u: "û",
+    t: "†"
+  }, text.toLowerCase()), 
+    mixedItalic = input => [...input].map(item => UP.includes(item) ? M.Italic[item] : M.BoldItalic[item] || item).join(""), 
+    ML_CONS = {
+    chh: "ഛ",
+    ksh: "ക്ഷ",
+    ngh: "ങ",
+    kh: "ഖ",
+    gh: "ഘ",
+    ch: "ച",
+    jh: "ഝ",
+    nj: "ഞ",
+    ng: "ങ",
+    th: "ത",
+    dh: "ധ",
+    ph: "ഫ",
+    bh: "ഭ",
+    sh: "ഷ",
+    zh: "ഴ",
+    ll: "ള",
+    rr: "റ",
+    k: "ക",
+    g: "ഗ",
+    c: "ക",
+    j: "ജ",
+    t: "ട",
+    d: "ഡ",
+    n: "ന",
+    p: "പ",
+    b: "ബ",
+    m: "മ",
+    y: "യ",
+    r: "ര",
+    l: "ല",
+    v: "വ",
+    w: "വ",
+    s: "സ",
+    h: "ഹ",
+    f: "ഫ",
+    z: "സ",
+    q: "ക",
+    x: "ക്സ"
+  }, 
+    ML_VOW = [
+    ["aa", "ആ", "ാ"],
+    ["ee", "ഈ", "ീ"],
+    ["oo", "ഊ", "ൂ"],
+    ["ai", "ഐ", "ൈ"],
+    ["au", "ഔ", "ൗ"],
+    ["a", "അ", ""],
+    ["i", "ഇ", "ി"],
+    ["u", "ഉ", "ു"],
+    ["e", "എ", "െ"],
+    ["o", "ഒ", "ൊ"]
+  ], 
+    ML_ORDER = Object.keys(ML_CONS).sort((items, items2) => items2.length - items.length);
+  function malayalam(text) {
+    const normalizedText2 = text.toLowerCase();
+    let text2 = "", 
+      index = 0;
+    const findItem = input => ML_VOW.find(([sourceData]) => normalizedText2.startsWith(sourceData, input)), 
+      findItem2 = input => ML_ORDER.find(item => normalizedText2.startsWith(item, input));
+    while ((index < normalizedText2.length)) {
+      const sourceData2 = findItem(index), 
+        items = findItem2(index);
+      if (items) {
+        index += items.length;
+        let selectedValue = ML_CONS[items];
+        const sourceData3 = findItem(index);
+        if (sourceData3)
+          index += sourceData3[0].length, text2 += (selectedValue + sourceData3[2]);
         else {
-            {
-                const { translated: value319, detected: value320 } = await helpers21.jPboc(googleTranslate, value317, value315);
-                await helpers21.YYSDk(send, sock18, jid18, msg18, helpers21.egKpD(fmt, lang.TRANSLATION, { detected: value320, langArg: value315, translated: value319 }));
-            }
+          if ((index >= normalizedText2.length) || !/[a-z]/.test(normalizedText2[index])) {
+            text2 += selectedValue + "്";
+          }
+          else
+            (findItem2(index) === items) ? text2 += (selectedValue + "്") : text2 += (selectedValue + "്");
         }
-    }
-    catch (error7) {
-        await send(sock18, jid18, msg18, helpers21.jPboc(fmt, lang.TRANSLATION_FAILED, { v1: error7.message }));
-    } }), Cosmo({ pattern: 'id', fromMe: mode, desc: () => lang.ID_DESC, type: "utility" }, async (value321) => { const options7 = { ZWVyt: function (value322, value323, value324, value325, value326) { return value322(value323, value324, value325, value326); } }, { sock: sock19, jid: jid19, msg: msg19 } = value321; return options7.ZWVyt(send, sock19, jid19, msg19, fmt(lang.CHAT_ID, { jid: jid19 })); }), Cosmo({ pattern: "reverse", fromMe: mode, desc: () => lang.REVERSE_DESC, type: "utility" }, async (value327) => { const options8 = { ORTUy: function (value328, value329, value330, value331, value332) { return value328(value329, value330, value331, value332); } }, { sock: sock20, jid: jid20, msg: msg20, args: args8 } = value327, text9 = args8.join('\x20'); if (!text9)
-        return options8.ORTUy(send, sock20, jid20, msg20, lang.USAGE_REVERSE_TEXT); await send(sock20, jid20, msg20, text9["split"]('')["reverse"]().join('')); }), Cosmo({ pattern: "upper", fromMe: mode, desc: () => lang.UPPER_DESC, type: "utility" }, async (value333) => { const options9 = { lYPpE: function (value334, value335, value336, value337, value338) { return value334(value335, value336, value337, value338); } }, { sock: sock21, jid: jid21, msg: msg21, args: args9 } = value333, text10 = args9.join('\x20'); if (!text10)
-        return options9.lYPpE(send, sock21, jid21, msg21, lang.USAGE_UPPER_TEXT); await send(sock21, jid21, msg21, text10.toUpperCase()); }), Cosmo({ pattern: "lower", fromMe: mode, desc: () => lang.LOWER_DESC, type: "utility" }, async (value339) => { const { sock: sock22, jid: jid22, msg: msg22, args: args10 } = value339, text11 = args10.join('\x20'); if (!text11)
-        return send(sock22, jid22, msg22, lang.USAGE_LOWER_TEXT); await send(sock22, jid22, msg22, text11.toLowerCase()); }), Cosmo({ pattern: "count", fromMe: mode, desc: () => lang.COUNT_DESC, type: "utility" }, async (value340) => { const helpers22 = { LqZMn: function (value341, value342, value343, value344, value345) { return value341(value342, value343, value344, value345); }, yQjpC: function (value346, value347, value348) { return value346(value347, value348); } }, { sock: sock23, jid: jid23, msg: msg23, args: args11 } = value340, text12 = args11.join('\x20'); await helpers22.LqZMn(send, sock23, jid23, msg23, helpers22.yQjpC(fmt, lang.CHARACTERS, { v1: text12.length })); }), Cosmo({ pattern: "words", fromMe: mode, desc: () => lang.WORDS_DESC, type: "utility" }, async (value349) => { const helpers23 = { bxMfG: function (value350, value351, value352, value353, value354) { return value350(value351, value352, value353, value354); }, ggysj: function (value355, value356, value357) { return value355(value356, value357); } }, { sock: sock24, jid: jid24, msg: msg24, args: args12 } = value349, text13 = args12["join"]('\x20').trim(), value358 = text13 ? text13["split"](/\s+/).length : 0; await helpers23.bxMfG(send, sock24, jid24, msg24, helpers23.ggysj(fmt, lang.WORDS, { count: value358 })); }), Cosmo({ pattern: "link", fromMe: mode, desc: () => lang.LINK_DESC, type: "utility" }, async (value359) => { const helpers24 = { wFBbA: function (value360, value361, value362, value363, value364) { return value360(value361, value362, value363, value364); }, aeMbV: function (value365, value366, value367) { return value365(value366, value367); } }, { sock: sock25, jid: jid25, msg: msg25, args: args13 } = value359, value368 = args13['join']('\x20').match(/https?:\/\/[^\s]+/i); await helpers24.wFBbA(send, sock25, jid25, msg25, value368 ? helpers24.aeMbV(fmt, lang.DETECTED_LINK, { v1: value368[0] }) : lang.NO_LINK_DETECTED); }), Cosmo({ pattern: "readmore", fromMe: mode, desc: () => lang.READMORE_DESC, type: 'utility' }, async (value369) => { const options10 = { ziolQ: function (value370, value371, value372, value373, value374) { return value370(value371, value372, value373, value374); } }, { sock: sock26, jid: jid26, msg: msg26, args: args14 } = value369, text14 = args14["join"]('\x20').trim(); if (!text14)
-        return send(sock26, jid26, msg26, lang.USAGE_READMORE_FRONT_TEXT_HIDDEN); const value375 = String['fromCharCode'](0x200e).repeat(4001), [item10, item11] = text14.includes('|') ? text14["split"]('|').map(item12 => item12.trim()) : [text14, '']; await options10.ziolQ(send, sock26, jid26, msg26, ''["concat"](item10)["concat"](value375).concat(item11)); }), Cosmo({ pattern: 'feedback', fromMe: mode, desc: () => lang.FEEDBACK_DESC, type: "utility" }, async (value376) => { const helpers25 = { hUtCA: function (value377, value378, value379, value380, value381) { return value377(value378, value379, value380, value381); }, VZUfc: function (value382, value383, value384) { return value382(value383, value384); } }, { sock: sock27, jid: jid27, msg: msg27, args: args15 } = value376, text15 = args15['join']('\x20').trim(); if (!text15)
-        return helpers25.hUtCA(send, sock27, jid27, msg27, lang.USAGE_FEEDBACK_YOUR_THOUGHTS_HERE); const value385 = process.env.OWNER_NUMBER; if (value385) {
-        const items12 = ''.concat(value385.replace(/\D/g, ''), '@s.whatsapp.net');
-        await sock27["sendMessage"](items12, { 'text': italic(helpers25["VZUfc"](fmt, lang["BOT_FEEDBACK_FROM"], { 'jid': jid27, 'message': text15 })) }).catch(() => { });
-    } await helpers25.hUtCA(send, sock27, jid27, msg27, lang.THANK_YOU_YOUR_FEEDBACK_HAS_BEEN); }), Cosmo({ pattern: "setcmd", fromMe: true, desc: () => lang.SETCMD_DESC, type: 'utility' }, async (value386) => { const helpers26 = { Rppcw: function (left68, right67) { return left68 + right67; }, NYBnn: function (left69, right68) { return left69 === right68; }, TkGjd: 'XkZcB', usMAX: "IGzdg", xZHHT: function (value387, value388, value389, value390, value391) { return value387(value388, value389, value390, value391); }, sktSF: function (value392, value393, value394) { return value392(value393, value394); }, sRgFO: function (left70, right69) { return left70 || right69; }, LaEBW: function (value395, value396, value397, value398, value399) { return value395(value396, value397, value398, value399); }, FLmCw: function (value400, value401, value402) { return value400(value401, value402); }, ykzZa: "contains", RYObG: "exact", sQMEO: function (value403, value404, value405, value406, value407) { return value403(value404, value405, value406, value407); }, yybVl: function (value408, value409, value410, value411, value412) { return value408(value409, value410, value411, value412); } }, { sock: sock28, jid: jid28, msg: msg28, args: args16, prefix: value413 } = value386, { triggers: value414, contains: value415 } = parseTriggers(args16); if (!value414.length) {
-        return helpers26.xZHHT(send, sock28, jid28, msg28, helpers26.sktSF(fmt, lang.SET_CUSTOM_COMMAND_REPLY_TO_ANY, { v1: helpers26.sRgFO(value413, '.'), v2: helpers26.sRgFO(value413, '.') }));
-    } const value416 = mc.unwrap(msg28?.message), value417 = mc.getMedia(value416?.["extendedTextMessage"]?.["contextInfo"]?.quotedMessage); if (!value417)
-        return helpers26.xZHHT(send, sock28, jid28, msg28, lang.REPLY_TO_MEDIA_TO_SAVE_IT_AS_A); const { data: data3, error: error8 } = mc.getStore(); if (error8 || !data3)
-        return helpers26.LaEBW(send, sock28, jid28, msg28, helpers26.FLmCw(fmt, lang.STORAGE_ERROR, { error: error8 })); try {
-        const result10 = await mc.downloadToBuffer(value417), value418 = mc.writeMediaFile(result10, value417), right70 = mc.buildEntry(value417, value418, result10.length, value415 ? "contains" : "exact");
-        for (const value419 of value414)
-            data3[value419] = right70;
-        mc.saveStore(data3), await helpers26.sQMEO(send, sock28, jid28, msg28, fmt(lang.CUSTOM_TRIGGER_SAVED, { v1: value414.join(',\x20'), v2: mediaLabel(right70) }));
-    }
-    catch (error9) {
-        await helpers26.yybVl(send, sock28, jid28, msg28, helpers26.sktSF(fmt, lang.FAILED_TO_SAVE_COMMAND, { v1: error9.message }));
-    } }), Cosmo({ pattern: "delcmd", fromMe: true, desc: () => lang.DELCMD_DESC, type: "utility" }, async (value420) => { const helpers27 = { CHcfr: function (left71, right71) { return left71 === right71; }, ndcbR: function (value421, value422) { return value421(value422); }, QLsqu: function (value423, value424, value425, value426, value427) { return value423(value424, value425, value426, value427); }, OLqJa: function (left72, right72) { return left72 !== right72; }, xgzeT: "QxDbX", pSjqE: function (value428, value429, value430) { return value428(value429, value430); } }, { sock: sock29, jid: jid29, msg: msg29, args: args17 } = value420, { triggers: value431 } = parseTriggers(args17); if (!value431.length)
-        return helpers27.QLsqu(send, sock29, jid29, msg29, lang.USAGE_DELCMD_TRIGGER); const { data: data4 } = mc.getStore(); if (!data4)
-        return; const items13 = []; for (const value432 of value431) {
-        if (data4[value432]) {
-            delete data4[value432], items13.push(value432);
+      }
+      else {
+        if (sourceData2) {
+          index += sourceData2[0].length, text2 += sourceData2[1];
         }
-    } mc.saveStore(data4), await send(sock29, jid29, msg29, items13.length ? helpers27.pSjqE(fmt, lang.REMOVED, { v1: items13.join(',\x20') }) : lang.TRIGGER_NOT_FOUND); }), Cosmo({ pattern: "listcmd", fromMe: mode, desc: () => lang.LISTCMD_DESC, type: "utility" }, async (value433) => { const options11 = { FlYiW: function (value434, value435, value436, value437, value438) { return value434(value435, value436, value437, value438); } }, { sock: sock30, jid: jid30, msg: msg30 } = value433, { data: data5 } = mc.getStore(); if (!data5 || !Object['keys'](data5).length)
-        return options11.FlYiW(send, sock30, jid30, msg30, lang.NO_CUSTOM_MEDIA_COMMANDS_SAVED_YET); const items14 = Object["entries"](data5).map(([item13, item14], index2) => ''['concat'](index2 + 0x1, '.\x20')["concat"](item13, '\x20[').concat(mediaLabel(item14), ']')); await options11.FlYiW(send, sock30, jid30, msg30, fmt(lang.CUSTOM_MEDIA_COMMANDS, { v1: items14.length, v2: items14.join('\x0a') })); });
-}
-{
-    const { Cosmo, mode } = require("../lib"), doc = require("../lib/media/documents");
-    Cosmo({ pattern: "textpdf", fromMe: mode, desc: () => doc["describe"].textpdf, type: "utility" }, doc.makeRun('textpdf', true)), Cosmo({ pattern: "imagetotext", fromMe: mode, desc: () => doc["describe"].imagetotext, type: 'utility' }, doc.makeRun("imagetotext", false)), Cosmo({ pattern: 'photopdf', fromMe: mode, desc: () => doc["describe"].photopdf, type: 'utility' }, doc.makeRun("photopdf", false)), Cosmo({ pattern: "pdftotext", fromMe: mode, desc: () => doc["describe"].pdftotext, type: "utility" }, doc.makeRun('pdftotext', false));
-}
-{
-    const crypto = require("crypto"), { register } = require("../lib/helpers/kit"), { getString, fmt } = require("../lib/lang/lang"), { istISODate } = require('../lib/utils/utils'), lang = getString("tools"), nums = value439 => String(value439)['split'](/[\s,;]+/)["filter"](Boolean).map(Number), allFinite = value440 => value440.length > 0 && value440.every(item15 => Number.isFinite(item15)), fmtNum = (value441, value442 = 2) => Number.isInteger(value441) ? String(value441) : Number(value441["toFixed"](value442)).toString(), money = functiontoLocaleStringnativecode => functiontoLocaleStringnativecode.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-    function parseBase(value443, value444) { const helpers28 = { xfyTm: function (value445, value446, value447) { return value445(value446, value447); }, ahFIS: function (value448, value449, value450) { return value448(value449, value450); }, PEcTe: function (left73, right73) { return left73 === right73; }, CqpJj: function (value451, value452, value453) { return value451(value452, value453); }, MraUQ: function (left74, right74) { return left74 === right74; }, XiQqv: 'hAJFE', cLvrh: function (left75, right75) { return left75 < right75; }, hxLzi: function (left76, right76) { return left76 >= right76; }, UyHqR: function (left77, right77) { return left77 + right77; }, qAznh: function (left78, right78) { return left78 * right78; }, UGYrE: function (value454, value455) { return value454(value455); } }; let left79 = 0x0n; const value456 = BigInt(value444); if (!value443)
-        return null; for (const value457 of value443.toLowerCase()) {
-        {
-            const value458 = DIGITS.indexOf(value457);
-            if (helpers28.cLvrh(value458, 0) || helpers28.hxLzi(value458, value444))
-                return null;
-            left79 = helpers28.UyHqR(helpers28.qAznh(left79, value456), helpers28.UGYrE(BigInt, value458));
-        }
-    } return left79; }
-    const ROMAN = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']], toRoman = left80 => ROMAN.reduce((left81, [item16, item17]) => { const options12 = { ecQHL: function (left82, right79) { return left82 >= right79; } }; while (options12.ecQHL(left80, item16)) {
-        left81 += item17, left80 -= item16;
-    } return left81; }, ''), fromRoman = value459 => { const helpers29 = { NeVLW: function (value460, value461) { return value460(value461); }, VGzrg: function (left83, right80) { return left83 === right80; }, OPiWz: function (left84, right81) { return left84 * right81; }, CxBgc: function (left85, right82) { return left85 - right82; }, yeMgu: function (left86, right83) { return left86 >= right83; }, pwcQL: function (left87, right84) { return left87 >= right84; }, zKvXz: function (left88, right85) { return left88 < right85; }, JegIC: function (left89, right86) { return left89 !== right86; }, jwBxY: 'FEYLm', VykIG: function (left90, right87) { return left90 < right87; }, PZGXL: function (left91, right88) { return left91 + right88; } }, options13 = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let value462 = 0; for (let value463 = 0; helpers29.zKvXz(value463, value459.length); value463++) {
-        {
-            const value464 = options13[value459[value463]];
-            value462 += helpers29.VykIG(value464, options13[value459[helpers29.PZGXL(value463, 1)]] || 0) ? -value464 : value464;
-        }
-    } return value462; }, ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", 'eight', "nine", 'ten', "eleven", 'twelve', 'thirteen', "fourteen", "fifteen", 'sixteen', "seventeen", "eighteen", "nineteen"], TENS = ['', '', "twenty", "thirty", 'forty', "fifty", "sixty", "seventy", "eighty", 'ninety'], SCALES = ['', "thousand", "million", "billion", "trillion", "quadrillion"];
-    function below1000(left92) { const helpers30 = { niirV: function (value465, value466) { return value465(value466); }, jIqhZ: function (left93, right89) { return left93 >= right89; }, duxIV: function (left94, right90) { return left94 / right90; }, XqXcF: function (left95, right91) { return left95 >= right91; }, QuMVk: function (left96, right92) { return left96 !== right92; }, VXhkK: "SAKEu", qDBDx: function (left97, right93) { return left97 / right93; }, sRwBu: function (left98, right94) { return left98 % right94; }, IrQjt: function (left99, right95) { return left99 > right95; } }, items15 = []; helpers30.jIqhZ(left92, 100) && (items15.push(''.concat(ONES[Math.floor(helpers30.duxIV(left92, 100))], " hundred")), left92 %= 100); if (helpers30.XqXcF(left92, 20)) {
-        items15.push(TENS[Math.floor(helpers30.qDBDx(left92, 10))] + (helpers30.sRwBu(left92, 10) ? '-'.concat(ONES[helpers30.sRwBu(left92, 10)]) : ''));
-    }
-    else {
-        if (helpers30.IrQjt(left92, 0))
-            items15.push(ONES[left92]);
-    } return items15.join('\x20'); }
-    function toWords(left100) { const helpers31 = { tcdtt: function (value467, value468) { return value467(value468); }, QLOQA: function (left101, right96) { return left101 + right96; }, Ogyfh: "╰──────────────────❍", roBKc: 'zero', umOGP: function (left102, right97) { return left102 > right97; }, QoUTF: function (left103, right98) { return left103 !== right98; }, JJOrp: "agHns", XoCTH: "plmfy", XHpVM: function (left104, right99) { return left104 % right99; }, WWpoi: function (left105, right100) { return left105 / right100; } }; if (left100 === 0)
-        return "zero"; const items16 = []; let value469 = 0; while (helpers31.umOGP(left100, 0)) {
-        {
-            const value470 = helpers31.XHpVM(left100, 1000);
-            if (value470)
-                items16.unshift(''["concat"](below1000(value470)).concat(SCALES[value469] ? helpers31.QLOQA('\x20', SCALES[value469]) : ''));
-            left100 = Math.floor(helpers31.WWpoi(left100, 1000)), value469++;
-        }
-    } return items16.join('\x20'); }
-    function parseDate(value471) { const helpers32 = { cusVM: function (value472, value473) { return value472(value473); }, QlQBp: function (value474, value475) { return value474(value475); }, qmSns: function (left106, right101) { return left106 - right101; }, buMdf: function (left107, right102) { return left107 === right102; }, LfkjY: function (left108, right103) { return left108 === right103; } }, text16 = helpers32["cusVM"](String, value471).trim(); let value476, value477, value478, right104 = text16.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if (right104)
-        [, value476, value477, value478] = right104;
-    else {
-        if (right104 = text16.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))
-            [, value478, value477, value476] = right104;
         else
-            return null;
-    } [value476, value477, value478] = [helpers32.QlQBp(Number, value476), Number(value477), helpers32.cusVM(Number, value478)]; const date2 = new Date(Date.UTC(value476, helpers32.qmSns(value477, 1), value478)); return helpers32.buMdf(date2.getUTCFullYear(), value476) && date2.getUTCMonth() === helpers32.qmSns(value477, 1) && helpers32.LfkjY(date2.getUTCDate(), value478) ? date2 : null; }
-    const todayUTC = () => { const helpers33 = { LExBU: function (value479) { return value479(); }, kognd: function (left109, right105) { return left109 - right105; } }, [item18, item19, item20] = helpers33['LExBU'](istISODate)["split"]('-').map(Number); return new Date(Date.UTC(item18, helpers33.kognd(item19, 1), item20)); }, DAY = 86400000, TZ_ALIAS = { ist: "Asia/Kolkata", india: "Asia/Kolkata", kerala: "Asia/Kolkata", utc: "UTC", gmt: "UTC", dubai: "Asia/Dubai", uae: "Asia/Dubai", riyadh: "Asia/Riyadh", saudi: 'Asia/Riyadh', doha: "Asia/Qatar", qatar: "Asia/Qatar", kuwait: "Asia/Kuwait", muscat: 'Asia/Muscat', bahrain: "Asia/Bahrain", singapore: "Asia/Singapore", tokyo: 'Asia/Tokyo', japan: "Asia/Tokyo", london: 'Europe/London', uk: 'Europe/London', paris: "Europe/Paris", berlin: "Europe/Berlin", moscow: "Europe/Moscow", newyork: "America/New_York", est: "America/New_York", chicago: "America/Chicago", cst: "America/Chicago", denver: "America/Denver", la: 'America/Los_Angeles', pst: "America/Los_Angeles", sydney: 'Australia/Sydney', toronto: "America/Toronto", hongkong: "Asia/Hong_Kong", kualalumpur: 'Asia/Kuala_Lumpur', colombo: "Asia/Colombo" }, UNITS = { length: { base: 'm', u: { mm: 0.001, cm: 0.01, m: 1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344, nmi: 1852 } }, mass: { base: 'kg', u: { mg: 0.000001, g: 0.001, kg: 1, t: 1000, oz: 0.028349523125, lb: 0.45359237, st: 6.35029318 } }, volume: { base: 'l', u: { ml: 0.001, l: 1, tsp: 0.00492892159375, tbsp: 0.01478676478125, floz: 0.0295735295625, cup: 0.2365882365, pt: 0.473176473, qt: 0.946352946, gal: 3.785411784 } }, speed: { base: "m/s", u: { 'm/s': 1, 'km/h': 0.277777777778, mph: 0.44704, kn: 0.514444444444 } }, data: { base: 'B', u: { bit: 0.125, b: 0.125, B: 1, KB: 1024, MB: 1048576, GB: 1073741824, TB: 1099511627776 } }, time: { base: 's', u: { ms: 0.001, s: 1, min: 60, h: 3600, d: 86400, wk: 604800, yr: 31557600 } }, area: { base: 'm2', u: { m2: 1, km2: 1000000, ft2: 0.09290304, yd2: 0.83612736, acre: 4046.8564224, ha: 10000, cent: 40.468564224 } } }, UNIT_ALIAS = { millimeter: 'mm', millimeters: 'mm', centimeter: 'cm', centimeters: 'cm', meter: 'm', meters: 'm', metre: 'm', metres: 'm', kilometer: 'km', kilometers: 'km', inch: 'in', inches: 'in', foot: 'ft', feet: 'ft', yard: 'yd', yards: 'yd', mile: 'mi', miles: 'mi', gram: 'g', grams: 'g', kilogram: 'kg', kilograms: 'kg', kgs: 'kg', tonne: 't', ounce: 'oz', ounces: 'oz', pound: 'lb', pounds: 'lb', lbs: 'lb', liter: 'l', liters: 'l', litre: 'l', litres: 'l', milliliter: 'ml', gallon: 'gal', gallons: "gal", cups: "cup", kmh: "km/h", kph: "km/h", kmph: "km/h", mps: 'm/s', knot: 'kn', knots: 'kn', byte: 'B', bytes: 'B', kb: 'KB', mb: 'MB', gb: 'GB', tb: 'TB', bits: "bit", sec: 's', secs: 's', second: 's', seconds: 's', mins: "min", minute: "min", minutes: "min", hr: 'h', hrs: 'h', hour: 'h', hours: 'h', day: 'd', days: 'd', week: 'wk', weeks: 'wk', year: 'yr', years: 'yr', sqm: 'm2', sqft: 'ft2', sqkm: "km2", sqyd: 'yd2', acres: 'acre', hectare: 'ha', hectares: 'ha', cents: "cent" };
-    function findUnit(value480) { const options14 = { vyMzc: function (value481, value482) { return value481(value482); } }, text17 = options14['vyMzc'](String, value480).trim(), items17 = [text17, UNIT_ALIAS[text17["toLowerCase"]()], text17['toLowerCase']()].filter(Boolean); for (const value483 of items17) {
-        for (const [item21, item22] of Object.entries(UNITS)) {
-            if (Object["prototype"]["hasOwnProperty"].call(item22.u, value483))
-                return { cat: item21, unit: value483, factor: item22.u[value483] };
-        }
-    } return null; }
-    const toC = { c: value484 => value484, f: left110 => (left110 - 32) * 5 / 9, k: left111 => left111 - 273.15 }, fromC = { c: value485 => value485, f: left112 => left112 * 9 / 5 + 32, k: left113 => left113 + 273.15 }, ZODIAC = [[12, 22, 1, 19], [1, 20, 2, 18], [2, 19, 3, 20], [3, 21, 4, 19], [4, 20, 5, 20], [5, 21, 6, 20], [6, 21, 7, 22], [7, 23, 8, 22], [8, 23, 9, 22], [9, 23, 10, 22], [10, 23, 11, 21], [11, 22, 12, 21]];
-    function zodiacOf(left114, value486) { const helpers34 = { hBTPX: "../lib", iZsZT: function (value487, value488) { return value487(value488); }, YyNss: "../lib/media/documents", Flasj: function (value489, value490, value491) { return value489(value490, value491); }, PJKzc: "textpdf", pHUKl: function (value492, value493, value494) { return value492(value493, value494); }, TLhtp: "utility", JInGw: "photopdf", dmArV: function (value495, value496, value497) { return value495(value496, value497); }, VtnJf: "pdftotext", UIsnl: function (left115, right106) { return left115 < right106; }, QKmBS: "ZuXpi", zcsdk: function (left116, right107) { return left116 >= right107; }, zaFpm: function (left117, right108) { return left117 === right108; }, lmXfN: function (left118, right109) { return left118 <= right109; } }; for (let value498 = 0; helpers34.UIsnl(value498, ZODIAC.length); value498++) {
-        {
-            const [item23, item24, item25, item26] = ZODIAC[value498];
-            if (left114 === item23 && helpers34.zcsdk(value486, item24) || helpers34.zaFpm(left114, item25) && helpers34.lmXfN(value486, item26))
-                return lang.ZODIAC_SIGNS[value498];
-        }
-    } return null; }
-    register("tools", [["uuid", () => lang.UUID_DESC, '', () => crypto.randomUUID()], ["password", () => lang.PASSWORD_DESC, "[length]", ({ args: args18 }) => { const helpers35 = { HJTGM: function (value499, value500) { return value499(value500); }, SEeEF: function (left119, right110) { return left119 >= right110; }, VPAZy: function (value501, value502, value503) { return value501(value502, value503); }, AcGlY: 'abcdefghijklmnopqrstuvwxyz', wwgXe: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", BJVRI: "0123456789", plMMe: '!@#$%^&*-_=+?', HezZh: function (left120, right111) { return left120 < right111; }, GNkiy: function (left121, right112) { return left121 - right112; }, ftLjI: function (left122, right113) { return left122 > right113; }, dIioT: function (left123, right114) { return left123 === right114; }, gIyIP: "NPypm", nEabd: "eWrbX", YskJL: function (left124, right115) { return left124 + right115; }, XHQnc: function (value504, value505, value506) { return value504(value505, value506); } }, value507 = Math.min(Math.max(helpers35.VPAZy(parseInt, args18[0], 10) || 16, 6), 64), items18 = ["abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789", "!@#$%^&*-_=+?"], text18 = items18.join(''), items19 = items18.map(item27 => item27[crypto.randomInt(item27.length)]); while (helpers35.HezZh(items19.length, value507))
-                items19.push(text18[crypto.randomInt(text18.length)]); for (let value508 = helpers35.GNkiy(items19.length, 1); helpers35.ftLjI(value508, 0); value508--) {
-                {
-                    const value509 = crypto.randomInt(helpers35.YskJL(value508, 1));
-                    [items19[value508], items19[value509]] = [items19[value509], items19[value508]];
-                }
-            } return helpers35.XHQnc(fmt, lang.PASSWORD_LENGTH_NEVER_REUSE_PASSWORDS, { v1: items19.join(''), len: value507 }); }], ["random", () => lang.RANDOM_DESC, "[min] [max]", ({ args: args19 }) => { const helpers36 = { uZVUW: function (left125, right116) { return left125 >= right116; }, UuIqp: function (value510, value511, value512) { return value510(value511, value512); }, FdxFC: function (left126, right117) { return left126 + right117; } }; let [item28, item29] = helpers36.uZVUW(args19.length, 2) ? [parseInt(args19[0], 10), parseInt(args19[1], 10)] : [1, helpers36.UuIqp(parseInt, args19[0], 10) || 100]; if (!Number.isInteger(item28) || !Number.isInteger(item29))
-                return lang.RANDOM_USE_WHOLE_NUMBERS_E; if (item28 > item29)
-                [item28, item29] = [item29, item28]; return "🎲 "['concat'](crypto["randomInt"](item28, helpers36["FdxFC"](item29, 0x1)), "  _(")['concat'](item28, '–').concat(item29, ')_'); }], ["urlencode", () => lang.URLENCODE_DESC, "<text>", ({ input: input }) => encodeURIComponent(input)], ["urldecode", () => lang.URLDECODE_DESC, "<text>", ({ input: input2 }) => { const options15 = { OaXCt: function (value513, value514) { return value513(value514); } }; try {
-                return options15.OaXCt(decodeURIComponent, input2);
-            }
-            catch {
-                return lang.URLDECODE_INVALID_PERCENT_ENCODING;
-            } }], ["jsonfmt", () => lang.JSONFMT_DESC, "<json>", ({ input: input3 }) => { const helpers37 = { BGDCM: "en-GB", CdAuo: "short", lfMWE: "numeric", FwnwR: "2-digit", urThi: function (value515, value516, value517) { return value515(value516, value517); }, dOVCz: function (left127, right118) { return left127 + right118; }, CBFgY: function (left128, right119) { return left128 === right119; }, ZkKyJ: "dmrPM" }; try {
-                return helpers37.dOVCz("```" + JSON.stringify(JSON.parse(input3), null, 2), "```");
-            }
-            catch (error10) {
-                return helpers37.urThi(fmt, lang.JSONFMT_INVALID_JSON, { message: error10.message });
-            } }], ["jsonmin", () => lang.JSONMIN_DESC, "<json>", ({ input: input4 }) => { const helpers38 = { bjWwG: function (left129, right120) { return left129 === right120; }, twBuX: function (value518, value519) { return value518(value519); }, gNXLg: function (left130, right121) { return left130 !== right121; }, iUopK: function (left131, right122) { return left131 / right122; }, yPrdO: function (left132, right123) { return left132 + right123; }, oFOdH: function (left133, right124) { return left133 - right124; }, QQGun: function (left134, right125) { return left134 === right125; }, hKjap: function (left135, right126) { return left135 - right126; }, FkFuX: function (left136, right127) { return left136 * right127; }, YuzyI: function (left137, right128) { return left137 === right128; }, fswKV: function (left138, right129) { return left138 % right129; }, IXYld: function (left139, right130) { return left139 / right130; }, vnjMz: function (left140, right131) { return left140 === right131; }, cVAug: function (left141, right132) { return left141 + right132; }, lzhOJ: function (left142, right133) { return left142 - right133; }, AMccp: function (left143, right134) { return left143 / right134; }, ZvvUu: function (left144, right135) { return left144 % right135; }, pEcRU: function (left145, right136) { return left145 * right136; }, MLKaE: function (left146, right137) { return left146 * right137; }, qIywh: "OKqbh", qlRws: function (value520, value521, value522) { return value520(value521, value522); } }; try {
-                return JSON.stringify(JSON.parse(input4));
-            }
-            catch (error11) {
-                return helpers38.qlRws(fmt, lang.JSONFMT_INVALID_JSON, { message: error11.message });
-            } }], ['baseconv', () => lang.BASECONV_DESC, '<number>\x20<from>\x20<to>\x20\x20e.g.\x20ff\x2016\x202', ({ args: args20 }) => { const helpers39 = { mPhdD: function (value523, value524, value525) { return value523(value524, value525); }, SxOaF: function (value526, value527, value528) { return value526(value527, value528); }, ovQne: function (left147, right138) { return left147 === right138; }, iOdth: function (value529, value530, value531) { return value529(value530, value531); } }, [item30, item31, item32] = [args20[0], helpers39.mPhdD(parseInt, args20[1], 10), helpers39.SxOaF(parseInt, args20[2], 10)]; if (!item30 || ![item31, item32].every(item33 => item33 >= 2 && item33 <= 36))
-                return lang.BASECONV_USAGE_BASECONV_NUMBER_FROM; const functiontoStringnativecode = helpers39.mPhdD(parseBase, item30, item31); return helpers39.ovQne(functiontoStringnativecode, null) ? helpers39.mPhdD(fmt, lang.BASECONV_IS_NOT_A_VALID, { num: item30, from: item31 }) : helpers39.iOdth(fmt, lang.BASECONV_BASE_BASE, { num: item30, from: item31, v3: functiontoStringnativecode["toString"](item32).toUpperCase(), to: item32 }); }], ["roman", () => lang.ROMAN_DESC, "<number or numeral>", ({ input: input5 }) => { const helpers40 = { xtGwA: function (left148, right139) { return left148 === right139; }, MPPbx: 'plYpI', ekBDB: "QjuRP", xLcZC: function (value532, value533) { return value532(value533); }, ZzNOj: function (value534, value535) { return value534(value535); }, LmIcz: function (value536, value537) { return value536(value537); }, qgdRe: function (left149, right140) { return left149 === right140; } }, text19 = input5["trim"]().toUpperCase(); if (/^\d+$/.test(text19)) {
-                {
-                    const left150 = helpers40.xLcZC(Number, text19);
-                    return left150 >= 1 && left150 <= 3999 ? ''['concat'](left150, " = *").concat(helpers40.ZzNOj(toRoman, left150), '*') : lang.ROMAN_USE_A_NUMBER_FROM;
-                }
-            } if (/^[IVXLCDM]+$/.test(text19)) {
-                const value538 = helpers40.LmIcz(fromRoman, text19);
-                return helpers40.qgdRe(helpers40.ZzNOj(toRoman, value538), text19) ? ''['concat'](text19, " = *").concat(value538, '*') : lang.ROMAN_NOT_A_VALID_ROMAN;
-            } return lang.ROMAN_GIVE_A_NUMBER_OR; }], ["numword", () => lang.NUMWORD_DESC, "<number>", ({ input: input6 }) => { const helpers41 = { AaoNo: function (left151, right141) { return left151 >= right141; }, ZvCcR: function (left152, right142) { return left152 + right142; }, nzris: function (left153, right143) { return left153 < right143; }, ZNxCA: 'en-IN', AIqPO: "en-US" }, text20 = input6["replace"](/,/g, '').trim(); if (!/^-?\d+$/.test(text20))
-                return lang.NUMWORD_GIVE_A_WHOLE_NUMBER; const value539 = Number(text20); if (!Number.isSafeInteger(value539) || helpers41.AaoNo(Math.abs(value539), 1000000000000000))
-                return lang.NUMWORD_NUMBER_TOO_LARGE_MAX; const value540 = helpers41.ZvCcR(helpers41.nzris(value539, 0) ? "minus " : '', toWords(Math.abs(value539))); return fmt(lang.NUMWORD_INDIAN_INTL, { words: value540, v2: Math["abs"](value539).toLocaleString("en-IN"), v3: Math["abs"](value539).toLocaleString("en-US") }); }], ["isprime", () => lang.ISPRIME_DESC, '<number>', ({ args: args21 }) => { const helpers42 = { gZIgc: function (value541, value542) { return value541(value542); }, rtDAK: function (left154, right144) { return left154 < right144; }, kBJpG: function (left155, right145) { return left155 > right145; }, kTFvu: function (left156, right146) { return left156 <= right146; }, WbXQU: function (left157, right147) { return left157 * right147; }, RAkyv: function (left158, right148) { return left158 === right148; }, xsffE: function (left159, right149) { return left159 === right149; }, JoXqN: function (left160, right150) { return left160 % right150; }, AfTHO: function (value543, value544, value545) { return value543(value544, value545); } }, value546 = helpers42.gZIgc(Number, args21[0]); if (!Number.isSafeInteger(value546) || helpers42.rtDAK(value546, 2) || helpers42.kBJpG(value546, 1000000000000))
-                return lang.ISPRIME_GIVE_A_WHOLE_NUMBER; for (let value547 = 2; helpers42.kTFvu(helpers42.WbXQU(value547, value547), value546); value547 += helpers42.RAkyv(value547, 2) ? 1 : 2)
-                if (helpers42.xsffE(helpers42.JoXqN(value546, value547), 0))
-                    return helpers42.AfTHO(fmt, lang.ISPRIME_IS_NOT_PRIME_DIVISIBLE, { n: value546, d: value547 }); return helpers42.AfTHO(fmt, lang.ISPRIME_IS_PRIME, { n: value546 }); }], ["factors", () => lang.FACTORS_DESC, "<number>", ({ args: args22 }) => { const helpers43 = { kYiKI: function (left161, right151) { return left161 < right151; }, dezSH: function (left162, right152) { return left162 > right152; }, DNdUg: function (left163, right153) { return left163 === right153; }, pgoGi: function (left164, right154) { return left164 === right154; }, fFLaY: function (left165, right155) { return left165 % right155; }, zGccU: function (left166, right156) { return left166 > right156; } }; let right157 = Number(args22[0]); if (!Number.isSafeInteger(right157) || helpers43.kYiKI(right157, 2) || helpers43.dezSH(right157, 1000000000000))
-                return lang.ISPRIME_GIVE_A_WHOLE_NUMBER; const value548 = right157, items20 = []; for (let value549 = 2; value549 * value549 <= right157; value549 += helpers43.DNdUg(value549, 2) ? 1 : 2) {
-                let value550 = 0;
-                while (helpers43.pgoGi(helpers43.fFLaY(right157, value549), 0)) {
-                    right157 /= value549, value550++;
-                }
-                if (value550)
-                    items20.push(value550 > 1 ? ''["concat"](value549, '^').concat(value550) : ''.concat(value549));
-            } if (helpers43.zGccU(right157, 1))
-                items20.push(''.concat(right157)); return ''["concat"](value548, " = ").concat(items20.join(" × ")); }], ["gcd", () => lang.GCD_DESC, "<n1> <n2> ...", ({ input: input7 }) => { const helpers44 = { MvFcJ: function (left167, right158) { return left167 < right158; }, kNHCq: function (value551, value552, value553) { return value551(value552, value553); } }, value554 = nums(input7); if (helpers44.MvFcJ(value554.length, 2) || !value554.every(Number.isSafeInteger))
-                return lang.GCD_GIVE_AT_LEAST_TWO; const helper = (left168, right159) => right159 ? helper(right159, left168 % right159) : Math.abs(left168); return helpers44.kNHCq(fmt, lang.GCD_GCD, { v1: value554.reduce(helper) }); }], ["lcm", () => lang.LCM_DESC, '<n1>\x20<n2>\x20...', ({ input: input8 }) => { const helpers45 = { HSbaR: function (value555, value556) { return value555(value556); }, gdwlW: function (value557, value558, value559) { return value557(value558, value559); } }, value560 = helpers45.HSbaR(nums, input8); if (value560.length < 2 || !value560.every(item34 => Number.isSafeInteger(item34) && item34 !== 0))
-                return lang.LCM_GIVE_AT_LEAST_TWO; const helper2 = (left169, right160) => right160 ? helper2(right160, left169 % right160) : Math.abs(left169), value561 = value560.reduce((left170, right161) => Math.abs(left170 * right161) / helper2(left170, right161)); return Number.isSafeInteger(value561) ? helpers45.gdwlW(fmt, lang.LCM_LCM, { l: value561 }) : lang.LCM_RESULT_IS_TOO_LARGE; }], ['fib', () => lang.FIB_DESC, "<n>", ({ args: args23 }) => { const helpers46 = { yIMrM: function (value562, value563) { return value562(value563); }, SXuZm: function (value564, value565, value566) { return value564(value565, value566); }, nESTC: function (left171, right162) { return left171 < right162; }, lUSrK: function (left172, right163) { return left172 === right163; }, Bpjah: "HRPuR", Btsoh: function (left173, right164) { return left173 + right164; }, ENQoQ: function (left174, right165) { return left174 < right165; } }, left175 = helpers46.SXuZm(parseInt, args23[0], 10); if (!Number.isInteger(left175) || helpers46.nESTC(left175, 0) || left175 > 1000)
-                return lang.FIB_GIVE_N_BETWEEN_0; const items21 = []; let [item35, item36] = [0x0n, 0x1n]; for (let value567 = 0; helpers46.nESTC(value567, 12); value567++) {
-                (items21.push(item35), [item35, item36] = [item36, helpers46.Btsoh(item35, item36)]);
-            } let [item37, item38] = [0x0n, 0x1n]; for (let value568 = 0; helpers46.ENQoQ(value568, left175); value568++)
-                [item37, item38] = [item38, helpers46.Btsoh(item37, item38)]; return helpers46.SXuZm(fmt, lang.FIB_F_FIRST_TERMS, { n: left175, v2: item37.toString(), v3: items21.join(',\x20') }); }], ["factorial", () => lang.FACTORIAL_DESC, "<n>", ({ args: args24 }) => { const helpers47 = { AZAzq: function (value569, value570, value571) { return value569(value570, value571); }, PeoRP: function (left176, right166) { return left176 < right166; }, eaBlF: function (left177, right167) { return left177 > right167; }, bTtcg: function (value572, value573) { return value572(value573); } }, value574 = helpers47.AZAzq(parseInt, args24[0], 10); if (!Number.isInteger(value574) || helpers47.PeoRP(value574, 0) || helpers47.eaBlF(value574, 200))
-                return lang.FACTORIAL_GIVE_N_BETWEEN_0; let left178 = 0x1n; for (let left179 = 0x2n; left179 <= helpers47.bTtcg(BigInt, value574); left179++)
-                left178 *= left179; return ''["concat"](value574, "! = *").concat(left178.toString(), '*'); }], ['percent', () => lang.PERCENT_DESC, "<x> <y> | change <old> <new>", ({ args: args25 }) => { const helpers48 = { RNoVl: "change", xSoVO: function (value575, value576) { return value575(value576); }, pTfCl: function (left180, right168) { return left180 * right168; }, OpscM: function (left181, right169) { return left181 - right169; }, SRqlO: function (left182, right170) { return left182 >= right170; }, eqtgF: function (left183, right171) { return left183 >= right171; }, bzfXQ: function (value577, value578) { return value577(value578); }, intdR: function (value579, value580) { return value579(value580); }, pOnQH: function (value581, value582) { return value581(value582); }, WooUI: function (value583, value584, value585) { return value583(value584, value585); }, GFBld: function (left184, right172) { return left184 / right172; }, cjqvD: function (left185, right173) { return left185 === right173; } }; if (args25[0x0] || ''.toLowerCase() === "change") {
-                const [item39, item40] = [helpers48.xSoVO(Number, args25[1]), Number(args25[2])];
-                if (!Number.isFinite(item39) || !Number.isFinite(item40) || item39 === 0)
-                    return lang.PERCENT_USAGE_PERCENT_CHANGE_OLD;
-                const value586 = helpers48.pTfCl(helpers48.OpscM(item40, item39) / Math.abs(item39), 100);
-                return ''["concat"](item39, " → ")["concat"](item40, ": *")["concat"](helpers48["SRqlO"](value586, 0x0) ? '+' : '')["concat"](fmtNum(value586), "%* ").concat(helpers48.eqtgF(value586, 0) ? '📈' : '📉');
-            } const [item41, item42] = [helpers48.bzfXQ(Number, args25[0]), helpers48.intdR(Number, args25[1])]; if (!Number.isFinite(item41) || !Number.isFinite(item42))
-                return lang.PERCENT_USAGE_PERCENT_X_Y; return fmt(lang.PERCENT_OF_IS_OF, { v1: helpers48.bzfXQ(fmtNum, item41), v2: helpers48.pOnQH(fmtNum, item42), v3: helpers48.WooUI(fmtNum, helpers48.GFBld(helpers48.pTfCl(item41, item42), 100), 4), v4: helpers48.cjqvD(item42, 0) ? '∞' : helpers48.WooUI(fmtNum, helpers48.pTfCl(helpers48.GFBld(item41, item42), 100), 4) }); }], ["average", () => lang.AVERAGE_DESC, "<n1> <n2> ...", ({ input: input9 }) => { const helpers49 = { ZcILO: function (value587, value588) { return value587(value588); }, CpsXj: function (left186, right174) { return left186 / right174; }, vAVCk: function (left187, right175) { return left187 % right175; }, fOGHr: function (left188, right176) { return left188 + right176; }, XhisZ: function (left189, right177) { return left189 - right177; }, MDCfd: function (value589, value590, value591) { return value589(value590, value591); }, UPUEl: function (value592, value593, value594) { return value592(value593, value594); } }, value595 = nums(input9); if (!helpers49.ZcILO(allFinite, value595))
-                return lang.AVERAGE_GIVE_NUMBERS_SEPARATED_BY; const items22 = [...value595].sort((left190, right178) => left190 - right178), value596 = value595.reduce((left191, right179) => left191 + right179, 0), value597 = Math.floor(helpers49.CpsXj(items22.length, 2)), value598 = helpers49.vAVCk(items22.length, 2) ? items22[value597] : helpers49.CpsXj(helpers49.fOGHr(items22[helpers49.XhisZ(value597, 1)], items22[value597]), 2); return helpers49.MDCfd(fmt, lang.AVERAGE_COUNT_SUM_MEAN_MEDIAN, { length: value595.length, v2: helpers49.MDCfd(fmtNum, value596, 4), v3: helpers49.UPUEl(fmtNum, helpers49.CpsXj(value596, value595.length), 4), v4: helpers49.UPUEl(fmtNum, value598, 4), v5: items22[0], v6: items22[items22.length - 1] }); }], ['emi', () => lang.EMI_DESC, "<principal> <rate%> <years>", ({ args: args26 }) => { const helpers50 = { KqzoD: function (left192, right180) { return left192 < right180; }, kipDe: function (left193, right181) { return left193 <= right181; }, fifPt: function (left194, right182) { return left194 * right182; }, xVOgt: function (left195, right183) { return left195 / right183; }, SqeNO: function (left196, right184) { return left196 === right184; }, GjDvr: function (left197, right185) { return left197 / right185; }, psAgr: function (left198, right186) { return left198 ** right186; }, FgAhB: function (left199, right187) { return left199 + right187; }, IJLxz: function (left200, right188) { return left200 - right188; }, JAOUy: function (left201, right189) { return left201 + right189; }, HhNqP: function (left202, right190) { return left202 * right190; }, lkLYX: function (value599, value600, value601) { return value599(value600, value601); }, JjDKl: function (value602, value603) { return value602(value603); } }, [item43, item44, item45] = args26.map(Number); if (![item43, item44, item45].every(Number.isFinite) || item43 <= 0 || helpers50.KqzoD(item44, 0) || helpers50.kipDe(item45, 0))
-                return lang.EMI_USAGE_EMI_PRINCIPAL_RATE; const right191 = Math.round(helpers50.fifPt(item45, 12)), right192 = helpers50.xVOgt(item44 / 12, 100), value604 = helpers50.SqeNO(right192, 0) ? helpers50.GjDvr(item43, right191) : item43 * right192 * helpers50.psAgr(helpers50.FgAhB(1, right192), right191) / helpers50.IJLxz(helpers50.JAOUy(1, right192) ** right191, 1), value605 = helpers50.HhNqP(value604, right191); return helpers50.lkLYX(fmt, lang.EMI_MONTHLY_EMI_MONTHS_TOTAL, { v1: money(value604), n: right191, v3: money(value605), v4: helpers50.JjDKl(money, helpers50.IJLxz(value605, item43)) }); }], ['discount', () => lang.DISCOUNT_DESC, "<price> <discount%>", ({ args: args27 }) => { const helpers51 = { YpRSw: function (left203, right193) { return left203 < right193; }, DXRDO: function (left204, right194) { return left204 > right194; }, Tnqzj: function (value606, value607) { return value606(value607); }, Bjwuz: function (left205, right195) { return left205 / right195; }, SzvWd: function (left206, right196) { return left206 - right196; }, dwxau: function (left207, right197) { return left207 * right197; } }, [item46, item47] = args27.map(Number); if (![item46, item47].every(Number.isFinite) || helpers51.YpRSw(item46, 0) || helpers51.YpRSw(item47, 0) || helpers51.DXRDO(item47, 100))
-                return lang.DISCOUNT_USAGE_DISCOUNT_PRICE_DISCOUNT; return fmt(lang.DISCOUNT_YOU_SAVE_FINAL_PRICE, { v1: helpers51.Tnqzj(money, helpers51.Bjwuz(item46 * item47, 100)), v2: helpers51.Tnqzj(money, helpers51.SzvWd(item46, helpers51.dwxau(item46, item47) / 100)) }); }], ["tip", () => lang.TIP_DESC, "<bill> <tip%> [people]", ({ args: args28 }) => { const helpers52 = { FvnqT: function (value608, value609) { return value608(value609); }, ObsfW: function (value610, value611) { return value610(value611); }, rrZpx: function (left208, right198) { return left208 < right198; }, iDVDK: function (left209, right199) { return left209 < right199; }, kerfQ: function (left210, right200) { return left210 / right200; }, YMsHt: function (left211, right201) { return left211 * right201; }, rOnyP: function (value612, value613, value614) { return value612(value613, value614); }, XEBZd: function (value615, value616) { return value615(value616); }, NPNkF: function (left212, right202) { return left212 + right202; }, rQveu: function (value617, value618) { return value617(value618); } }, [item48, item49] = [helpers52.FvnqT(Number, args28[0]), helpers52.ObsfW(Number, args28[1])], value619 = Math.max(parseInt(args28[2], 10) || 1, 1); if (![item48, item49].every(Number.isFinite) || helpers52.rrZpx(item48, 0) || helpers52.iDVDK(item49, 0))
-                return lang.TIP_USAGE_TIP_BILL_TIP; const value620 = helpers52.kerfQ(helpers52.YMsHt(item48, item49), 100); return helpers52.rOnyP(fmt, lang.TIP_TIP_TOTAL_PER_PERSON, { v1: helpers52.FvnqT(money, value620), v2: helpers52.XEBZd(money, helpers52.NPNkF(item48, value620)), people: value619, v4: helpers52.rQveu(money, helpers52.kerfQ(helpers52.NPNkF(item48, value620), value619)) }); }], ["bmi", () => lang.BMI_DESC, '<kg>\x20<cm>', ({ args: args29 }) => { const helpers53 = { cPjrk: function (left213, right203) { return left213 < right203; }, YfBRP: function (left214, right204) { return left214 > right204; } }, [item50, item51] = args29.map(Number); if (![item50, item51].every(Number.isFinite) || helpers53.cPjrk(item50, 2) || helpers53.YfBRP(item50, 500) || helpers53.cPjrk(item51, 50) || item51 > 260)
-                return lang.BMI_USAGE_BMI_WEIGHT_KG; const value621 = item50 / (item51 / 100) ** 2, value622 = helpers53.cPjrk(value621, 18.5) ? lang.BMI_UNDERWEIGHT : helpers53.cPjrk(value621, 25) ? lang.BMI_NORMAL : helpers53.cPjrk(value621, 30) ? lang.BMI_OVERWEIGHT : lang.BMI_OBESE; return fmt(lang.BMI_BMI_CATEGORY_GENERAL_GUIDE, { v1: value621.toFixed(1), cat: value622 }); }], ["age", () => lang.AGE_DESC, "<dd-mm-yyyy>", ({ input: input10 }) => { const helpers54 = { CAzdb: function (value623, value624, value625) { return value623(value624, value625); }, GPJAa: function (left215, right205) { return left215 - right205; }, SKNmp: function (left216, right206) { return left216 > right206; }, yhSkv: function (left217, right207) { return left217 - right207; }, sbhlY: function (left218, right208) { return left218 < right208; }, CpVeY: function (left219, right209) { return left219 === right209; }, haWsF: 'MfcHa', bJnbp: function (left220, right210) { return left220 !== right210; }, aZXBY: "dtOFL", bneFT: function (left221, right211) { return left221 + right211; }, Qxhon: function (value626, value627, value628) { return value626(value627, value628); }, iivSL: function (left222, right212) { return left222 / right212; }, KAOGW: function (left223, right213) { return left223 - right213; }, NtPFB: function (left224, right214) { return left224 / right214; } }, value629 = parseDate(input10), right215 = todayUTC(); if (!value629 || helpers54.SKNmp(value629, right215))
-                return lang.AGE_GIVE_A_VALID_PAST; let value630 = helpers54.GPJAa(right215.getUTCFullYear(), value629.getUTCFullYear()), left225 = helpers54.GPJAa(right215.getUTCMonth(), value629.getUTCMonth()), left226 = helpers54.yhSkv(right215.getUTCDate(), value629.getUTCDate()); if (helpers54.sbhlY(left226, 0)) {
-                left225--, left226 += new Date(Date["UTC"](right215["getUTCFullYear"](), right215['getUTCMonth'](), 0x0)).getUTCDate();
-            } if (helpers54.sbhlY(left225, 0)) {
-                value630--, left225 += 12;
-            } let date3 = new Date(Date.UTC(right215.getUTCFullYear(), value629.getUTCMonth(), value629.getUTCDate())); if (helpers54.sbhlY(date3, right215))
-                date3 = new Date(Date.UTC(helpers54.bneFT(right215.getUTCFullYear(), 1), value629.getUTCMonth(), value629.getUTCDate())); return helpers54.Qxhon(fmt, lang.AGE_YEARS_MONTHS_DAYS_TOTAL, { y: value630, mo: left225, d: left226, v4: Math.floor(helpers54.iivSL(helpers54.KAOGW(right215, value629), DAY)), v5: lang.WEEKDAYS[value629.getUTCDay()], v6: Math.round(helpers54.NtPFB(date3 - right215, DAY)) }); }], ["daysleft", () => lang.DAYSLEFT_DESC, '<dd-mm-yyyy>', ({ input: input11 }) => { const helpers55 = { eDUgy: function (value631, value632) { return value631(value632); }, EaHiY: function (left227, right216) { return left227 / right216; }, KLacB: function (left228, right217) { return left228 - right217; }, nlEaG: function (value633) { return value633(); }, owLfp: function (value634, value635, value636) { return value634(value635, value636); }, UtHKn: function (left229, right218) { return left229 > right218; } }, value637 = helpers55.eDUgy(parseDate, input11); if (!value637)
-                return lang.DAYSLEFT_GIVE_A_VALID_DATE; const left230 = Math.round(helpers55.EaHiY(helpers55.KLacB(value637, helpers55.nlEaG(todayUTC)), DAY)), value638 = lang.WEEKDAYS[value637.getUTCDay()]; if (left230 === 0)
-                return helpers55.owLfp(fmt, lang.DAYSLEFT_THAT_IS_TODAY, { day: value638 }); return helpers55.UtHKn(left230, 0) ? helpers55.owLfp(fmt, lang.DAYSLEFT_DAYS_LEFT, { diff: left230, day: value638 }) : fmt(lang.DAYSLEFT_IT_WAS_DAYS_AGO, { v1: -left230, day: value638 }); }], ['timein', () => lang.TIMEIN_DESC, "<city / timezone>  e.g. dubai, Asia/Tokyo", ({ input: input12 }) => { const helpers56 = { jLtuk: function (left231, right219) { return left231 !== right219; }, scETx: "xCGmZ", sdrFv: "en-GB", mEOpQ: "2-digit", qqLyN: "numeric", eVkyt: "short", xOgrA: function (value639, value640, value641) { return value639(value640, value641); } }, text21 = input12["trim"]()["toLowerCase"]().replace(/\s+/g, ''), value642 = TZ_ALIAS[text21] || input12["trim"]().replace(/\s+/g, '_'); try {
-                {
-                    const value643 = new Intl['DateTimeFormat']("en-GB", { 'timeZone': value642, 'weekday': 'long', 'day': "2-digit", 'month': "short", 'year': "numeric", 'hour': "2-digit", 'minute': "2-digit", 'second': '2-digit', 'hour12': true, 'timeZoneName': "short" }).format(new Date());
-                    return "🕒 *"["concat"](value642, '*\x0a').concat(value643);
-                }
-            }
-            catch {
-                return helpers56.xOgrA(fmt, lang.TIMEIN_UNKNOWN_TIMEZONE_USE_NAMES, { v1: Object['keys'](TZ_ALIAS)["slice"](0x0, 0xe).join(',\x20') });
-            } }], ["epoch", () => lang.EPOCH_DESC, "[number | dd-mm-yyyy]", ({ input: input13 }) => { const helpers57 = { ZHrLC: function (left232, right220) { return left232 !== right220; }, EiSTK: "ggKNq", RvJCJ: function (value644, value645, value646) { return value644(value645, value646); }, RBull: function (left233, right221) { return left233 / right221; }, YCKQC: function (value647, value648) { return value647(value648); } }; if (!input13) {
-                {
-                    const value649 = Date.now();
-                    return helpers57.RvJCJ(fmt, lang.EPOCH_SECONDS_MILLIS, { v1: Math.floor(helpers57.RBull(value649, 1000)), n: value649 });
-                }
-            } if (/^-?\d+$/.test(input13)) {
-                let left234 = helpers57.YCKQC(Number, input13);
-                if (Math.abs(left234) < 100000000000)
-                    left234 *= 1000;
-                const date4 = new Date(left234);
-                return Number.isNaN(date4.getTime()) ? lang.EPOCH_INVALID_TIMESTAMP : ''["concat"](date4["toISOString"](), '\x0a_').concat(date4.toUTCString(), '_');
-            } const value650 = helpers57.YCKQC(parseDate, input13); return value650 ? fmt(lang.EPOCH_00_00_UTC, { input: input13, v2: helpers57.RBull(value650.getTime(), 1000) }) : lang.EPOCH_GIVE_A_UNIX_NUMBER; }], ["convert", () => lang.CONVERT_DESC, '<value>\x20<from>\x20<to>\x20\x20e.g.\x205\x20km\x20mi', ({ args: args30 }) => { const helpers58 = { SetpL: function (left235, right222) { return left235 < right222; }, rFPgT: function (left236, right223) { return left236 + right223; }, yKBbd: function (value651, value652) { return value651(value652); }, SoAEp: function (left237, right224) { return left237 === right224; }, UqPql: function (left238, right225) { return left238 === right225; }, FIixa: "meUlY", uQWdk: function (value653, value654, value655) { return value653(value654, value655); }, FZwmp: function (value656, value657) { return value656(value657); }, lOLUD: function (value658, value659) { return value658(value659); }, fVwLH: function (left239, right226) { return left239 !== right226; }, TJIay: function (left240, right227) { return left240 / right227; } }, left241 = helpers58.yKBbd(Number, args30[0]), [item52, item53] = [args30[1], args30[2]]; if (!Number.isFinite(left241) || !item52 || !item53)
-                return lang.CONVERT_USAGE_CONVERT_VALUE_FROM; const [item54, item55] = [item52.toLowerCase(), item53.toLowerCase()]; if (toC[item54] && toC[item55] && helpers58.SoAEp(item54.length, 1) && helpers58.SoAEp(item55.length, 1)) {
-                {
-                    const value660 = fromC[item55](toC[item54](left241));
-                    return ''["concat"](helpers58["uQWdk"](fmtNum, left241, 0x4), '\x20°')["concat"](item54['toUpperCase'](), " = *")['concat'](helpers58['uQWdk'](fmtNum, value660, 0x4), '\x20°').concat(item55.toUpperCase(), '*');
-                }
-            } const [item56, item57] = [helpers58.FZwmp(findUnit, item52), helpers58.lOLUD(findUnit, item53)]; if (!item56 || !item57)
-                return helpers58.uQWdk(fmt, lang.CONVERT_UNKNOWN_UNIT, { v1: !item56 ? item52 : item53 }); if (helpers58.fVwLH(item56.cat, item57.cat))
-                return fmt(lang.CONVERT_CANNOT_CONVERT_TO, { cat: item56.cat, unit: item56.unit, cat2: item57.cat, unit2: item57.unit }); const value661 = helpers58.TJIay(left241 * item56.factor, item57.factor); return ''["concat"](fmtNum(left241, 0x6), '\x20')["concat"](item56["unit"], " = *")['concat'](Number(value661["toPrecision"](0xa)), '\x20').concat(item57.unit, '*'); }], ["color", () => lang.COLOR_DESC, "<#hex | r g b>", ({ input: input14 }) => { const helpers59 = { aBfaV: function (left242, right228) { return left242 !== right228; }, vRVrz: function (left243, right229) { return left243 / right229; }, AszUc: function (left244, right230) { return left244 - right230; }, YDato: function (left245, right231) { return left245 === right231; }, zPIaL: function (left246, right232) { return left246 / right232; }, fxITG: function (left247, right233) { return left247 - right233; }, UgWLe: function (left248, right234) { return left248 * right234; }, VGiAW: function (left249, right235) { return left249 % right235; }, cUtiI: function (left250, right236) { return left250 + right236; }, dEwBA: function (left251, right237) { return left251 + right237; }, XZepb: function (left252, right238) { return left252 * right238; } }; let value662, value663, value664; const text22 = input14["trim"]().replace(/^#/, ''); if (/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text22)) {
-                const value665 = text22.length === 3 ? [...text22]["map"](item58 => item58 + item58).join('') : text22;
-                [value662, value663, value664] = [0x0, 0x2, 0x4].map(item59 => parseInt(value665.slice(item59, item59 + 2), 16));
-            }
-            else {
-                const right239 = nums(input14.replace(/rgb|\(|\)/gi, '\x20'));
-                if (helpers59.aBfaV(right239.length, 3) || !right239.every(item60 => Number.isInteger(item60) && item60 >= 0 && item60 <= 255))
-                    return lang.COLOR_GIVE_A_HEX_LIKE;
-                [value662, value663, value664] = right239;
-            } const [item61, item62, item63] = [value662, value663, value664].map(item64 => item64 / 255), left253 = Math.max(item61, item62, item63), right240 = Math.min(item61, item62, item63), left254 = helpers59.vRVrz(left253 + right240, 2), right241 = helpers59.AszUc(left253, right240), value666 = helpers59.YDato(right241, 0) ? 0 : helpers59.zPIaL(right241, helpers59.fxITG(1, Math.abs(helpers59.UgWLe(2, left254) - 1))); let value667 = 0; if (right241)
-                value667 = left253 === item61 ? helpers59.VGiAW(helpers59.zPIaL(helpers59.AszUc(item62, item63), right241), 6) : left253 === item62 ? helpers59.cUtiI(helpers59.fxITG(item63, item61) / right241, 2) : helpers59.dEwBA(helpers59.zPIaL(item61 - item62, right241), 4); value667 = Math.round((helpers59.UgWLe(value667, 60) + 360) % 360); const value668 = helpers59.dEwBA('#', [value662, value663, value664]["map"](item65 => item65["toString"](0x10)["padStart"](0x2, '0'))["join"]('').toUpperCase()); return fmt(lang.COLOR_HEX_RGB_RGB_HSL, { hexOut: value668, r: value662, g: value663, b: value664, h: value667, v6: Math.round(helpers59.XZepb(value666, 100)), v7: Math.round(left254 * 100) }); }], ["zodiac", () => lang.ZODIAC_DESC, "<dd-mm[-yyyy]>", ({ input: input15 }) => { const helpers60 = { jpFLa: function (value669, value670) { return value669(value670); }, fPUiF: function (value671, value672) { return value671(value672); }, UfLhQ: function (left255, right242) { return left255 - right242; }, AgGut: function (left256, right243) { return left256 !== right243; }, rQGFF: function (value673, value674, value675) { return value673(value674, value675); } }, value676 = input15["trim"]().match(/^(\d{1,2})[-/.](\d{1,2})(?:[-/.]\d{4})?$/); if (!value676)
-                return lang.ZODIAC_GIVE_A_DATE_LIKE; const [item66, item67] = [helpers60.jpFLa(Number, value676[1]), helpers60.fPUiF(Number, value676[2])], date5 = new Date(Date.UTC(2000, helpers60.UfLhQ(item67, 1), item66)); if (date5.getUTCMonth() !== item67 - 1 || helpers60.AgGut(date5.getUTCDate(), item66))
-                return lang.ZODIAC_THAT_DATE_DOES_NOT; return '✨\x20'["concat"](item66, '-')["concat"](item67, ": *").concat(helpers60.rQGFF(zodiacOf, item67, item66), '*'); }], ["leapyear", () => lang.LEAPYEAR_DESC, "<year>", ({ args: args31 }) => { const helpers61 = { FMYfi: function (left257, right244) { return left257 < right244; }, IzNkq: function (left258, right245) { return left258 === right245; }, hzQif: function (left259, right246) { return left259 % right246; }, dEkHs: function (left260, right247) { return left260 !== right247; }, KhSGk: function (left261, right248) { return left261 % right248; }, nvopD: function (value677, value678, value679) { return value677(value678, value679); }, lqEbp: function (value680, value681, value682) { return value680(value681, value682); } }, value683 = parseInt(args31[0], 10); if (!Number.isInteger(value683) || helpers61.FMYfi(value683, 1))
-                return lang.LEAPYEAR_GIVE_A_VALID_YEAR; return helpers61.IzNkq(helpers61.hzQif(value683, 4), 0) && helpers61.dEkHs(helpers61.KhSGk(value683, 100), 0) || helpers61.IzNkq(helpers61.hzQif(value683, 400), 0) ? helpers61.nvopD(fmt, lang.LEAPYEAR_IS_A_LEAP_YEAR, { y: value683 }) : helpers61.lqEbp(fmt, lang.LEAPYEAR_IS_NOT_A_LEAP, { y: value683 }); }]]);
-}
-{
-    const axios = require("axios"), { register } = require("../lib/helpers/kit"), { getString, fmt } = require('../lib/lang/lang'), lang = getString("web"), http = axios.create({ timeout: 15000, headers: { 'User-Agent': "Cosmo-Bot/1.0" }, validateStatus: () => true }), clip = (value684, right249) => String(value684).length > right249 ? ''.concat(String(value684)["slice"](0x0, right249 - 0x1).trim(), '…') : String(value684), NOT_FOUND = Symbol('not-found');
-    async function getJson(value685, value686) { const helpers62 = { GirNN: function (left262, right250) { return left262 === right250; }, COqQe: function (left263, right251) { return left263 >= right251; } }, result11 = await http.get(value685, { params: value686 }); if (helpers62.GirNN(result11.status, 404))
-        return NOT_FOUND; if (helpers62.COqQe(result11.status, 400))
-        throw new Error("HTTP ".concat(result11.status)); return result11.data; }
-    const guard = value687 => async (value688) => { const helpers63 = { hKKeF: function (left264, right252) { return left264 !== right252; }, ekWqs: "yYYWH", bIjqQ: function (value689, value690) { return value689(value690); }, PkvLQ: function (value691, value692, value693) { return value691(value692, value693); }, AIDpB: function (value694, value695, value696) { return value694(value695, value696); } }; try {
-        return await helpers63.bIjqQ(value687, value688);
+          text2 += normalizedText2[index], index += 1;
+      }
     }
-    catch (error12) {
-        return helpers63.PkvLQ(fmt, lang.GUARD_THE_SERVICE_IS_NOT, { v1: helpers63.AIDpB(clip, error12.message, 60) });
-    } }, COINS = { btc: "bitcoin", eth: "ethereum", usdt: "tether", bnb: 'binancecoin', sol: "solana", xrp: "ripple", doge: "dogecoin", ada: 'cardano', trx: "tron", ton: "the-open-network", matic: 'matic-network', ltc: "litecoin", dot: "polkadot", shib: "shiba-inu" };
-    register("web", [["wiki", () => lang.WIKI_DESC, '<topic>', guard(async ({ input: input16 }) => { const helpers64 = { SSFZc: "https://en.wikipedia.org/w/api.php", tTbOD: "opensearch", EVIue: 'json', HHdkk: function (value697, value698, value699) { return value697(value698, value699); }, LfLsq: function (left265, right253) { return left265 === right253; } }, result12 = await getJson("https://en.wikipedia.org/w/api.php", { action: "opensearch", search: input16, limit: 1, format: "json", redirects: 'resolve' }), title = Array.isArray(result12) && result12[1] && result12[1][0]; if (!title)
-                return helpers64.HHdkk(fmt, lang.WIKI_NO_WIKIPEDIA_ARTICLE_FOUND, { input: input16 }); const result13 = await getJson('https://en.wikipedia.org/api/rest_v1/page/summary/'.concat(encodeURIComponent(title.replace(/ /g, '_')))); if (helpers64.LfLsq(result13, NOT_FOUND) || !result13.extract)
-                return helpers64.HHdkk(fmt, lang.WIKI_NO_SUMMARY_AVAILABLE_FOR, { title: title }); return '📖\x20*'["concat"](result13["title"], '*\x0a')['concat'](clip(result13["extract"], 0x3e8), '\x0a\x0a🔗\x20')['concat'](result13["content_urls"]?.['mobile']?.["page"] || result13["content_urls"]?.["desktop"]?.["page"] || '').trim(); })], ["define", () => lang.DEFINE_DESC, "<word>", guard(async ({ args: args32 }) => { const helpers65 = { owdtS: function (value700, value701, value702) { return value700(value701, value702); }, uPzDI: function (value703, value704, value705) { return value703(value704, value705); }, vVsSm: function (value706, value707) { return value706(value707); }, CiClJ: function (value708, value709) { return value708(value709); }, UEYtY: function (left266, right254) { return left266 === right254; } }, value710 = args32[0], result14 = await helpers65.vVsSm(getJson, "https://api.dictionaryapi.dev/api/v2/entries/en/".concat(helpers65.CiClJ(encodeURIComponent, value710))); if (helpers65.UEYtY(result14, NOT_FOUND) || !Array.isArray(result14) || !result14[0])
-                return fmt(lang.DEFINE_NO_DEFINITION_FOUND_FOR, { word: value710 }); const value711 = result14[0], value712 = value711.phonetic || value711["phonetics"]?.["find"](item68 => item68["text"])?.text || '', items23 = (value711["meanings"] || [])["slice"](0x0, 0x3).map(item69 => { const value713 = item69.definitions?.[0]; return '*'["concat"](item69["partOfSpeech"], "* — ")["concat"](helpers65["owdtS"](clip, value713?.["definition"] || '', 0xc8)).concat(value713?.example ? '\x0a_“'.concat(helpers65.uPzDI(clip, value713.example, 120), '”_') : ''); }); return '📚\x20*'["concat"](value711["word"], '*\x20')["concat"](value712, '\x0a\x0a').concat(items23.join('\x0a\x0a')); })], ['country', () => lang.COUNTRY_DESC, "<country name>", guard(async ({ input: input17 }) => { const helpers66 = { bnYOB: function (value714, value715, value716) { return value714(value715, value716); }, PeeGI: function (value717, value718) { return value717(value718); }, Hmsyh: function (left267, right255) { return left267 === right255; }, VhHyf: function (value719, value720, value721) { return value719(value720, value721); }, JlfPn: function (value722, value723) { return value722(value723); }, jWVPK: "en-US", WjeEW: function (value724, value725) { return value724(value725); }, gvDYb: function (left268, right256) { return left268 || right256; } }, result15 = await helpers66.bnYOB(getJson, "https://restcountries.com/v3.1/name/".concat(helpers66.PeeGI(encodeURIComponent, input17)), { fields: "name,capital,region,subregion,population,area,languages,currencies,flag,cca2,timezones,idd" }); if (helpers66.Hmsyh(result15, NOT_FOUND) || !Array.isArray(result15) || !result15.length)
-                return fmt(lang.COUNTRY_COUNTRY_NOT_FOUND, { input: input17 }); const name4 = result15[0], text23 = Object["values"](name4["currencies"] || {})["map"](item70 => ''["concat"](item70["name"], '\x20(')["concat"](item70["symbol"] || '', ')')).join(',\x20'), value726 = name4["idd"]?.root ? ''['concat'](name4["idd"]['root']).concat((name4["idd"].suffixes || [])[0] || '') : '—'; return helpers66.VhHyf(fmt, lang.COUNTRY_OFFICIAL_CAPITAL_REGION_POPULA, { v1: name4.flag || '🌍', common: name4["name"].common, cca2: name4.cca2, official: name4["name"].official, v5: name4["capital"] || ['—'].join(',\x20'), region: name4.region, v7: name4.subregion ? " / ".concat(name4.subregion) : '', v8: helpers66["JlfPn"](Number, name4["population"]).toLocaleString("en-US"), v9: helpers66["WjeEW"](Number, name4["area"]).toLocaleString("en-US"), v10: Object["values"](name4["languages"] || {}).join(',\x20') || '—', v11: helpers66.gvDYb(text23, '—'), dial: value726, v13: (name4['timezones'] || [])['slice'](0x0, 0x3).join(',\x20') }); })], ["currency", () => lang.CURRENCY_DESC, "<amount> <from> <to>  e.g. 100 usd inr", guard(async ({ args: args33 }) => { const helpers67 = { DmTWR: function (value727, value728) { return value727(value728); }, ZGprF: function (value729, value730, value731) { return value729(value730, value731); }, PBXtN: "https://api.frankfurter.app/latest", Fmklw: function (left269, right257) { return left269 === right257; }, DsKEZ: function (value732, value733, value734) { return value732(value733, value734); } }, functiontoLocaleStringnativecode2 = helpers67.DmTWR(Number, args33[0]), [item71, item72] = [args33[0x1] || ''.toUpperCase(), args33[0x2] || ''.toUpperCase()]; if (!Number.isFinite(functiontoLocaleStringnativecode2) || !/^[A-Z]{3}$/.test(item71) || !/^[A-Z]{3}$/.test(item72))
-                return lang.CURRENCY_USAGE_CURRENCY_AMOUNT_FROM; const result16 = await helpers67.ZGprF(getJson, "https://api.frankfurter.app/latest", { amount: functiontoLocaleStringnativecode2, from: item71, to: item72 }); if (result16 === NOT_FOUND || !result16?.rates || helpers67.Fmklw(result16.rates[item72], undefined))
-                return lang.CURRENCY_UNSUPPORTED_CURRENCY_PAIR; return helpers67.DsKEZ(fmt, lang.CURRENCY_RATE_DATE, { v1: functiontoLocaleStringnativecode2.toLocaleString("en-US"), from: item71, v3: Number(result16["rates"][item72]).toLocaleString("en-US", { maximumFractionDigits: 4 }), to: item72, date: result16.date }); })], ["crypto", () => lang.CRYPTO_DESC, '<btc\x20|\x20eth\x20|\x20coin\x20id>', guard(async ({ args: args34 }) => { const helpers68 = { WBchR: function (value735, value736, value737) { return value735(value736, value737); }, uNHjX: "https://api.coingecko.com/api/v3/simple/price", QjokN: "true", VGSpi: function (left270, right258) { return left270 !== right258; }, KWtRw: 'en-US', gSUWc: function (value738, value739) { return value738(value739); }, wyqcX: "en-IN", vYDvN: function (left271, right259) { return left271 === right259; }, PGeie: "number", gyuRT: function (left272, right260) { return left272 >= right260; }, AIQzN: "📈 +", wfVpJ: "📉 " }, text24 = args34[0x0].toLowerCase(), id = COINS[text24] || text24, result17 = await helpers68.WBchR(getJson, "https://api.coingecko.com/api/v3/simple/price", { ids: id, vs_currencies: "usd,inr", include_24hr_change: "true" }), value740 = result17 && helpers68.VGSpi(result17, NOT_FOUND) ? result17[id] : null; if (!value740)
-                return helpers68.WBchR(fmt, lang.CRYPTO_COIN_NOT_FOUND_TRY, { v1: args34[0] }); const value741 = value740.usd_24h_change; return helpers68.WBchR(fmt, lang.CRYPTO_USD_INR, { id: id, v2: Number(value740['usd']).toLocaleString("en-US"), v3: helpers68['gSUWc'](Number, value740["inr"]).toLocaleString("en-IN"), v4: helpers68.vYDvN(typeof value741, "number") ? "\n*24h:* "["concat"](helpers68['gyuRT'](value741, 0x0) ? "📈 +" : "📉 ").concat(value741.toFixed(2), '%') : '' }); })], ["ipinfo", () => lang.IPINFO_DESC, "<ip address>", guard(async ({ args: args35 }) => { const helpers69 = { syngO: function (value742, value743) { return value742(value743); }, oZCTH: function (left273, right261) { return left273 === right261; } }, value744 = args35[0]; if (!/^[0-9a-fA-F:.]{3,45}$/.test(value744))
-                return lang.IPINFO_THAT_DOES_NOT_LOOK; const result18 = await helpers69.syngO(getJson, "https://ipwho.is/".concat(helpers69.syngO(encodeURIComponent, value744))); if (helpers69.oZCTH(result18, NOT_FOUND) || !result18 || result18.success === false)
-                return '❌\x20'.concat(result18?.message || lang.IPINFO_LOOKUP_FAILED); return fmt(lang.IPINFO_LOCATION_ISP_ORG_TIMEZONE, { ip: result18.ip, v2: [result18["city"], result18['region'], result18["country"]]["filter"](Boolean).join(',\x20'), v3: result18["connection"]?.isp || '—', v4: result18["connection"]?.org || '—', v5: result18["timezone"]?.id || '—' }); })], ["pincode", () => lang.PINCODE_DESC, "<6-digit pincode>", guard(async ({ args: args36 }) => { const helpers70 = { xewWj: function (value745, value746) { return value745(value746); }, iIVzc: "Success", UJHMb: function (value747, value748, value749) { return value747(value748, value749); } }; if (!/^\d{6}$/.test(args36[0]))
-                return lang.PINCODE_GIVE_A_6_DIGIT; const result19 = await helpers70.xewWj(getJson, 'https://api.postalpincode.in/pincode/'.concat(args36[0])), value750 = Array.isArray(result19) ? result19[0] : null; if (!value750 || value750.Status !== "Success" || !value750['PostOffice']?.length)
-                return helpers70.UJHMb(fmt, lang.PINCODE_NO_POST_OFFICE_FOUND, { v1: args36[0] }); const value751 = value750.PostOffice[0]; return "📮 *"["concat"](args36[0x0], '*\x20—\x20')["concat"](value751["District"], ',\x20')["concat"](value751["State"], '\x0a').concat(value750["PostOffice"]["slice"](0x0, 0xc)["map"](item73 => '•\x20'["concat"](item73['Name'], '\x20(')['concat'](item73["BranchType"], ')')).join('\x0a')); })], ["ifsc", () => lang.IFSC_DESC, "<IFSC code>", guard(async ({ args: args37 }) => { const helpers71 = { vLTIi: function (left274, right262) { return left274 === right262; }, uyTqm: function (left275, right263) { return left275 !== right263; }, xACvM: "object", uGbiX: function (value752, value753, value754) { return value752(value753, value754); } }, text25 = args37[0x0].toUpperCase(); if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(text25))
-                return lang.IFSC_INVALID_IFSC_FORMAT_E; const result20 = await getJson("https://ifsc.razorpay.com/".concat(text25)); if (helpers71.vLTIi(result20, NOT_FOUND) || helpers71.uyTqm(typeof result20, "object"))
-                return helpers71.uGbiX(fmt, lang.IFSC_IFSC_NOT_FOUND, { code: text25 }); return helpers71.uGbiX(fmt, lang.IFSC_BRANCH_IFSC_MICR_ADDRESS, { BANK: result20.BANK, BRANCH: result20.BRANCH, IFSC: result20.IFSC, v4: result20.MICR || '—', ADDRESS: result20.ADDRESS, CITY: result20.CITY, STATE: result20.STATE, v8: result20.UPI ? lang.IFSC_YES : lang.IFSC_NO, v9: result20.NEFT ? lang.IFSC_YES : lang.IFSC_NO, v10: result20.RTGS ? lang.IFSC_YES : lang.IFSC_NO }); })], ["github", () => lang.GITHUB_DESC, "<username>", guard(async ({ args: args38 }) => { const helpers72 = { uVwmY: function (value755, value756) { return value755(value756); }, HPWBH: function (value757, value758) { return value757(value758); }, EwpLX: function (left276, right264) { return left276 === right264; }, gvpMw: function (value759, value760, value761) { return value759(value760, value761); }, WenZi: function (value762, value763, value764) { return value762(value763, value764); }, BvrZD: function (value765, value766) { return value765(value766); } }, result21 = await helpers72.uVwmY(getJson, "https://api.github.com/users/".concat(helpers72.HPWBH(encodeURIComponent, args38[0]))); if (helpers72.EwpLX(result21, NOT_FOUND) || !result21?.login)
-                return helpers72.gvpMw(fmt, lang.GITHUB_GITHUB_USER_NOT_FOUND, { v1: args38[0] }); return helpers72.WenZi(fmt, lang.GITHUB_REPOS_FOLLOWERS_FOLLOWING_LOCA, { v1: result21.name || result21.login, login: result21.login, v3: result21.bio ? ''.concat(clip(result21.bio, 160), '\x0a') : '', public_repos: result21.public_repos, followers: result21.followers, following: result21.following, v7: result21.location || '—', v8: helpers72["BvrZD"](String, result21["created_at"]).slice(0, 10), html_url: result21.html_url }); })], ['npm', () => lang.NPM_DESC, "<package>", guard(async ({ args: args39 }) => { const helpers73 = { Oolle: "%2F", eDlOR: function (left277, right265) { return left277 === right265; }, XrgjC: function (value767, value768, value769) { return value767(value768, value769); } }, name5 = args39[0]; if (!/^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/i.test(name5))
-                return lang.NPM_INVALID_PACKAGE_NAME; const result22 = await getJson("https://registry.npmjs.org/".concat(name5.replace('/', "%2F"), "/latest")); if (helpers73.eDlOR(result22, NOT_FOUND) || !result22?.name)
-                return helpers73.XrgjC(fmt, lang.NPM_PACKAGE_NOT_FOUND, { name: name5 }); return helpers73.XrgjC(fmt, lang.NPM_V_LICENSE_INSTALL_NPM, { name: result22.name, version: result22.version, v3: helpers73.XrgjC(clip, result22.description || '', 200), v4: helpers73.eDlOR(typeof result22.license, "string") ? result22.license : '—' }); })], ["prayer", () => lang.PRAYER_DESC, "<city> [country]", guard(async ({ args: args40 }) => { const helpers74 = { GgEsH: "India", KpArd: function (value770, value771, value772) { return value770(value771, value772); }, rkGuB: "https://api.aladhan.com/v1/timingsByCity", wKmXE: "Fajr", eFVYa: function (value773, value774, value775) { return value773(value774, value775); }, bFcLz: 'Asr', GaYQR: "Maghrib", iMiSs: "Isha" }, value776 = args40[0], value777 = args40['slice'](0x1).join('\x20') || "India", result23 = await helpers74.KpArd(getJson, "https://api.aladhan.com/v1/timingsByCity", { city: value776, country: value777 }), value778 = result23 && result23 !== NOT_FOUND ? result23["data"]?.timings : null; if (!value778)
-                return helpers74.KpArd(fmt, lang.PRAYER_COULD_NOT_FIND_PRAYER, { city: value776, country: value777 }); const helper3 = (value779, value780) => '*'["concat"](value779, ":* ").concat(value778[value780]); return helpers74.KpArd(fmt, lang.PRAYER_PRAYER_TIMES_AH, { city: value776, country: value777, v3: result23["data"]['date']?.readable || '', v4: result23["data"]["date"]?.["hijri"]?.day || '', v5: result23["data"]["date"]?.["hijri"]?.["month"]?.en || '', v6: result23["data"]["date"]?.["hijri"]?.year || '', v7: [helpers74["KpArd"](helper3, lang["PRAYER_FAJR"], "Fajr"), helper3(lang['PRAYER_SUNRISE'], "Sunrise"), helpers74['eFVYa'](helper3, lang["PRAYER_DHUHR"], "Dhuhr"), helpers74["eFVYa"](helper3, lang["PRAYER_ASR"], "Asr"), helper3(lang["PRAYER_MAGHRIB"], "Maghrib"), helpers74["KpArd"](helper3, lang["PRAYER_ISHA"], "Isha")].join('\x0a') }); })], ["quran", () => lang.QURAN_DESC, "<surah:ayah>  e.g. 2:255", guard(async ({ args: args41 }) => { const helpers75 = { TZxzu: function (value781, value782) { return value781(value782); }, eSlzk: function (left278, right266) { return left278 === right266; }, mxdeG: function (left279, right267) { return left279 !== right267; } }, value783 = args41[0x0] || ''.match(/^(\d{1,3})[:.](\d{1,3})$/); if (!value783)
-                return lang.QURAN_USAGE_QURAN_SURAH_AYAH; const result24 = await helpers75.TZxzu(getJson, "https://api.alquran.cloud/v1/ayah/"["concat"](value783[0x1], ':').concat(value783[2], "/editions/quran-uthmani,en.asad")); if (helpers75.eSlzk(result24, NOT_FOUND) || helpers75.mxdeG(result24?.code, 200) || !Array.isArray(result24.data))
-                return lang.QURAN_VERSE_NOT_FOUND_CHECK; const [item74, item75] = result24.data; return '📖\x20*'["concat"](item74["surah"]['englishName'], '*\x20(')["concat"](value783[0x1], ':')["concat"](value783[0x2], ')\x0a\x0a')["concat"](item74['text'], '\x0a\x0a_').concat(item75?.text || '', '_'); })], ["urban", () => LX.URBAN_DICTIONARY_MEANING_OF_A, "<word>", guard(async ({ input: input18 }) => { const helpers76 = { IzCRf: function (left280, right268) { return left280 !== right268; }, lxPDq: function (value784, value785, value786) { return value784(value785, value786); }, xZaax: function (value787, value788, value789) { return value787(value788, value789); }, CdjRS: function (value790, value791) { return value790(value791); } }, result25 = await getJson("https://api.urbandictionary.com/v0/define", { term: input18 }), value792 = helpers76.IzCRf(result25, NOT_FOUND) && result25?.list?.[0]; if (!value792)
-                return helpers76.lxPDq(__fmt, LX.NO_URBAN_DICTIONARY_ENTRY_FOR, { v1: clip(input18, 40) }); const helper4 = left281 => String(left281 || '').replace(/[\[\]\r]/g, ''); return '📖\x20*'["concat"](value792["word"], "*\n\n")["concat"](helpers76["xZaax"](clip, helpers76['CdjRS'](helper4, value792["definition"]), 0x2bc))["concat"](value792["example"] ? "\n\n💬 _"["concat"](helpers76["lxPDq"](clip, helper4(value792["example"]), 0x12c), '_') : '', "\n\n👍 ")["concat"](value792['thumbs_up'], "   👎 ").concat(value792.thumbs_down); })], ["anime", () => LX.ANIME_INFO_SCORE_EPISODES_STATUS, "<anime name>", guard(async ({ input: input19 }) => { const helpers77 = { KqKDi: function (value793, value794, value795) { return value793(value794, value795); }, OKsQP: function (value796, value797, value798) { return value796(value797, value798); }, biyNM: function (value799, value800, value801) { return value799(value800, value801); } }, result26 = await getJson("https://api.jikan.moe/v4/anime", { q: input19, limit: 1, sfw: true }), url6 = result26 !== NOT_FOUND && result26?.data?.[0]; if (!url6)
-                return helpers77.KqKDi(__fmt, LX.NO_ANIME_FOUND_FOR, { v1: helpers77.OKsQP(clip, input19, 40) }); const value802 = url6.title_english && url6.title_english !== url6.title ? '\x20('.concat(url6.title_english, ')') : '', value803 = __fmt(LX.ANIME_CARD, { title: url6.title, eng: value802, score: url6.score ?? '—', type: url6.type || '—', episodes: url6.episodes ?? '?', status: url6.status || '—', genres: (url6["genres"] || [])["map"](item76 => item76["name"]).join(',\x20') || '—', synopsis: helpers77.biyNM(clip, url6.synopsis || LX.NO_SYNOPSIS, 600), url: url6.url }), url7 = url6["images"]?.['jpg']?.large_image_url || url6["images"]?.["jpg"]?.image_url; return url7 ? { image: { url: url7 }, caption: value803 } : value803; })], ['book', () => LX.BOOK_INFO_FROM_OPEN_LIBRARY, "<title or author>", guard(async ({ input: input20 }) => { const helpers78 = { nBWep: function (value804, value805, value806) { return value804(value805, value806); }, GhQQL: "https://openlibrary.org/search.json", cmsDE: function (value807, value808, value809) { return value807(value808, value809); } }, result27 = await helpers78.nBWep(getJson, "https://openlibrary.org/search.json", { q: input20, limit: 1, fields: "title,author_name,first_publish_year,number_of_pages_median,subject,cover_i,key,ratings_average" }), key = result27 !== NOT_FOUND && result27?.docs?.[0]; if (!key)
-                return helpers78.nBWep(__fmt, LX.NO_BOOK_FOUND_FOR, { v1: helpers78.cmsDE(clip, input20, 40) }); const value810 = __fmt(LX.BOOK_CARD, { title: key.title, author: (key["author_name"] || ['—'])["slice"](0x0, 0x3).join(',\x20'), year: key.first_publish_year || '—', pages: key.number_of_pages_median || '—', rating: key.ratings_average ? key["ratings_average"].toFixed(1) : '—', subjects: (key["subject"] || [])["slice"](0x0, 0x5).join(',\x20') || '—', key: key.key }); return key.cover_i ? { image: { url: 'https://covers.openlibrary.org/b/id/'.concat(key.cover_i, '-L.jpg') }, caption: value810 } : value810; })], ['tvshow', () => LX.TV_SERIES_INFO_RATING_GENRES, "<show name>", guard(async ({ input: input21 }) => { const helpers79 = { WpxUr: "https://api.tvmaze.com/search/shows", DpJmb: function (value811, value812, value813) { return value811(value812, value813); }, fiTVH: function (value814, value815, value816) { return value814(value815, value816); } }, result28 = await getJson("https://api.tvmaze.com/search/shows", { q: input21 }), url8 = Array.isArray(result28) && result28[0x0]?.show; if (!url8)
-                return helpers79.DpJmb(__fmt, LX.NO_TV_SHOW_FOUND_FOR, { v1: helpers79.fiTVH(clip, input21, 40) }); const text26 = String(url8["summary"] || '')["replace"](/<[^>]+>/g, '').trim(), value817 = helpers79.DpJmb(__fmt, LX.TVSHOW_CARD, { name: url8.name, rating: url8['rating']?.average ?? '—', genres: url8['genres'] || [].join(',\x20') || '—', premiered: url8.premiered || '—', status: url8.status || '—', language: url8.language || '—', plot: helpers79.fiTVH(clip, text26 || LX.NO_SUMMARY, 600), url: url8.url }), url9 = url8["image"]?.original || url8["image"]?.medium; return url9 ? { image: { url: url9 }, caption: value817 } : value817; })], ["recipe", () => LX.RECIPE_WITH_INGREDIENTS_AND_METHOD, "<dish name>", guard(async ({ input: input22 }) => { const helpers80 = { lpGwM: 'https://www.themealdb.com/api/json/v1/1/search.php', IKplO: function (left282, right269) { return left282 !== right269; }, kgrjS: function (value818, value819, value820) { return value818(value819, value820); }, fHPYq: function (left283, right270) { return left283 <= right270; }, LCbgT: "•  ", GXNZl: function (left284, right271) { return left284 + right271; }, MPgjY: " · ", cSSDR: function (value821, value822, value823) { return value821(value822, value823); } }, result29 = await getJson("https://www.themealdb.com/api/json/v1/1/search.php", { s: input22 }), value824 = helpers80.IKplO(result29, NOT_FOUND) && result29?.meals?.[0]; if (!value824)
-                return helpers80.kgrjS(__fmt, LX.NO_RECIPE_FOUND_FOR, { v1: clip(input22, 40) }); const items24 = []; for (let value825 = 1; helpers80.fHPYq(value825, 20); value825++) {
-                const left285 = value824['strIngredient'.concat(value825)];
-                if (left285 && left285.trim())
-                    items24.push('•\x20'["concat"]((value824["strMeasure"['concat'](value825)] || '')["trim"](), '\x20')["concat"](left285["trim"]()).replace("•  ", '•\x20'));
-            } const value826 = helpers80.GXNZl(helpers80.kgrjS(__fmt, LX.RECIPE_CARD, { name: value824.strMeal, meta: [value824['strCategory'], value824['strArea']]["filter"](Boolean).join(" · "), items: items24.join('\x0a'), method: helpers80.cSSDR(clip, value824.strInstructions || '', 900) }), ''.concat(value824.strYoutube ? "\n\n▶️ ".concat(value824.strYoutube) : '')); return value824.strMealThumb ? { image: { url: value824.strMealThumb }, caption: value826 } : value826; })], ["cat", () => lang.CAT_DESC, '', guard(async () => { const options16 = { YxrAd: function (value827, value828) { return value827(value828); } }, result30 = await options16.YxrAd(getJson, "https://api.thecatapi.com/v1/images/search"), url10 = Array.isArray(result30) && result30[0x0]?.url; return url10 ? { image: { url: url10 }, caption: lang.CAT_COSMO } : lang.CAT_NO_CAT_FOUND_RIGHT; })], ["dog", () => lang.DOG_DESC, '', guard(async () => { const options17 = { gRwXg: function (value829, value830) { return value829(value830); }, XFCKF: "https://dog.ceo/api/breeds/image/random", yzmGn: 'success' }, result31 = await options17.gRwXg(getJson, "https://dog.ceo/api/breeds/image/random"); return result31?.status === "success" && result31.message ? { image: { url: result31.message }, caption: lang.DOG_WOOF } : lang.DOG_NO_DOG_FOUND_RIGHT; })]]);
-}
-{
-    const { Cosmo, mode } = require("../lib"), { getString, fmt } = require("../lib/lang/lang"), lang = getString("fancy"), UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", LO = "abcdefghijklmnopqrstuvwxyz", DG = "0123456789", cp = value831 => String.fromCodePoint(value831);
-    function block({ up: left286, lo: left287, dg: left288, ex: ex = {} }) { const helpers81 = { SjEgv: function (value832, value833, value834) { return value832(value833, value834); }, DqhqP: "owner_num", BWikY: function (left289, right272) { return left289 < right272; }, AouDZ: function (left290, right273) { return left290 < right273; }, xgKfV: function (left291, right274) { return left291 / right274; }, biVPt: function (left292, right275) { return left292 * right275; }, QSHkb: "hkgWe", ZNOvG: function (left293, right276) { return left293 !== right276; }, llPEA: '(((.+)+)+)+$', bCXzL: function (value835, value836, value837) { return value835(value836, value837); }, ipYXe: function (value838) { return value838(); } }, value839 = (function () { const helpers82 = { UGRvy: function (value840, value841, value842) { return helpers81.SjEgv(value840, value841, value842); }, qNYfF: "owner_num", dmhVC: function (value843, value844) { return helpers81.BWikY(value843, value844); }, iyJHb: function (value845, value846) { return helpers81.AouDZ(value845, value846); }, CoOqL: function (value847, value848) { return helpers81.xgKfV(value847, value848); }, nmmMs: function (value849, value850) { return helpers81.biVPt(value849, value850); }, SdArG: "hkgWe", jGXUC: "grmmZ" }; let left294 = true; return function (value851, left295) { const helpers83 = { PbzVN: function (value852, value853, value854) { return helpers82.UGRvy(value852, value853, value854); }, BhaLu: "cta_copy", oNOgz: "owner_num", iSHAt: function (value855, value856) { return helpers82.dmhVC(value855, value856); }, ddqfj: function (value857, value858) { return helpers82.iyJHb(value857, value858); }, zMNxE: function (left296, right277) { return left296 > right277; }, AzkwB: function (value859, value860) { return helpers82.CoOqL(value859, value860); }, tQJOH: function (value861, value862) { return helpers82.nmmMs(value861, value862); }, YeNKF: "hkgWe", TfEvN: function (left297, right278) { return left297 === right278; }, FPPST: "grmmZ" }, right279 = left294 ? function () { {
-        if (left295) {
-            {
-                const right280 = left295.apply(value851, arguments);
-                return left295 = null, right280;
-            }
-        }
-    } } : function () { }; return left294 = false, right279; }; }()), functiontoStringnativecode2 = helpers81.bCXzL(value839, this, function () { if (helpers81.ZNOvG(functiontoStringnativecode2["bind"]()["toString"]().indexOf('\x0a'), -1))
-        return; return functiontoStringnativecode2['toString']()['search']("(((.+)+)+)+$")["toString"]()["constructor"](functiontoStringnativecode2).search('(((.+)+)+)+$'); }); helpers81.ipYXe(functiontoStringnativecode2); const options18 = {}; if (left286)
-        [...UP].forEach((item77, index3) => options18[item77] = cp(left286 + index3)); if (left287)
-        [...LO].forEach((item78, index4) => options18[item78] = cp(left287 + index4)); if (left288)
-        [...DG].forEach((item79, index5) => options18[item79] = cp(left288 + index5)); return Object.assign(options18, ex); }
-    const pairs = (value863, value864) => Object.fromEntries([...value863].map((item80, index6) => [item80, [...value864][index6]])), convert = (value865, value866) => [...value866]["map"](item81 => value865[item81] || item81).join(''), combine = right281 => value867 => [...value867]["map"](item82 => item82 === '\x20' ? item82 : item82 + right281).join(''), letters = (value868, { cased: cased = false, upper: left298 } = {}) => { const options19 = { Wprmh: function (value869, value870, value871) { return value869(value870, value871); } }, value872 = options19.Wprmh(pairs, LO, value868); if (cased)
-        return { ...value872, ...left298 || {} }; return { ...value872, ...pairs(UP, value868) }; }, M = { Bold: block({ up: 119808, lo: 119834, dg: 120782 }), Italic: block({ up: 119860, lo: 119886, ex: { h: 'ℎ' } }), BoldItalic: block({ up: 119912, lo: 119938 }), Script: block({ up: 119964, lo: 119990, ex: { B: 'ℬ', E: 'ℰ', F: 'ℱ', H: 'ℋ', I: 'ℐ', L: 'ℒ', M: 'ℳ', R: 'ℛ', e: 'ℯ', g: 'ℊ', o: 'ℴ' } }), BoldScript: block({ up: 120016, lo: 120042 }), Fraktur: block({ up: 120068, lo: 120094, ex: { C: 'ℭ', H: 'ℌ', I: 'ℑ', R: 'ℜ', Z: 'ℨ' } }), BoldFraktur: block({ up: 120172, lo: 120198 }), DoubleStruck: block({ up: 120120, lo: 120146, dg: 120792, ex: { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' } }), Sans: block({ up: 120224, lo: 120250, dg: 120802 }), SansBold: block({ up: 120276, lo: 120302, dg: 120812 }), SansItalic: block({ up: 120328, lo: 120354 }), SansBoldItalic: block({ up: 120380, lo: 120406 }), Mono: block({ up: 120432, lo: 120458, dg: 120822 }), Circled: block({ up: 9398, lo: 9424, ex: { 0: '⓪', ...Object.fromEntries([..."123456789"].map((item83, index7) => [item83, cp(9312 + index7)])) } }), Fullwidth: block({ up: 65313, lo: 65345, dg: 65296 }), BlackCircled: block({ up: 127312, lo: 127312 }), Squared: block({ up: 127280, lo: 127280 }), BlackSquared: block({ up: 127344, lo: 127344 }), Parenthesized: block({ up: 127248, lo: 9372 }), SmallCaps: ((() => { const options20 = { YpIdQ: 'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ', pTXEs: function (value873, value874, value875) { return value873(value874, value875); } }, text27 = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"; return { ...options20.pTXEs(pairs, LO, text27), ...pairs(UP, text27) }; })()), Superscript: { ...pairs(UP, "ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾꟴᴿˢᵀᵁⱽᵂˣʸᶻ"), ...pairs(LO, "ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᑫʳˢᵗᵘᵛʷˣʸᶻ"), ...pairs(DG, '⁰¹²³⁴⁵⁶⁷⁸⁹') }, Subscript: { ...pairs(LO, "ₐbcdₑfgₕᵢⱼₖₗₘₙₒₚqᵣₛₜᵤᵥwₓyz"), ...pairs(UP, 'ₐbcdₑfgₕᵢⱼₖₗₘₙₒₚqᵣₛₜᵤᵥwₓyz'), ...pairs(DG, "₀₁₂₃₄₅₆₇₈₉") }, Mini: letters('ǟɮƈɖɛʄɢɧɨʝӄʟʍռօքզཞʂɬʉʋաҳʏʐ'), Kata: letters("ﾑ乃ᄃり乇ｷムんﾉﾌズﾚﾶ刀のｱゐ尺丂ｲひ√Wﾒﾘ乙"), Kanji: letters("卂乃匚刀乇下厶卄工丁长乚从ん口尸㔿尺丂ㄒ凵リ山乂丫乙"), Cherokee: letters('ꭺᏰᏟᎠᏋᎦᏀᏂᎥᎫᏦᏝᎷᏁᎧᎮᏩᏒᏕᏖᏬᏉᏇጀᎩᏃ'), Canadian: letters("ᗩᗷᑕᗪEᖴGᕼIᒍKᒪᗰᑎOᑭᑫᖇᔕTᑌᐯᗯ᙭Yᘔ"), Tiny: letters("ǟɮƈɖɛʄɢɦɨʝӄʟʍռօքզʀֆȶʊʋաӼʏʐ"), Cased: letters("αႦƈԃҽϝɠԋιʝƙʅɱɳσρϙɾʂƚυʋɯxყȥ", { cased: true }), Coin: letters("₳฿₵ĐɆ₣₲ⱧłJ₭Ⱡ₥₦Ø₱QⱤ₴₮ɄV₩ӾɎⱫ"), Cyr: letters("αв¢∂єƒgнιנкℓмησρqяѕтυνωχуz"), Armenian: letters("ɑҍçժҽբցհìյκƖʍղօթգɾʂէմѵա×վՀ", { cased: true, upper: { T: 'Ͳ' } }), Greek: letters("ΛßϾDΣFGΉIJKႨMΠӨPǪЯƧƬƱVƜXYZ"), Thai: letters("ค๖¢໓єŦງђเวкɭ๓ภ๏קợгรՇยνฬאץչ"), Tai: letters("ꪖ᥇ᥴᦔꫀᠻᧁꫝᎥꪝᛕꪶꪑꪀꪮρꪉ᥅ᦓꪻꪊꪜꪲ᥊ꪗɀ"), Yi: letters("ꍏꌃꉓꀸꍟꎇꁅꃅꀤꀭꀘ꒒ꂵꈤꂦꉣꆰꋪꌗ꓄ꀎ꒦ꅏꇓꌩꁴ"), ItalicGreek: { ...pairs(UP, "𝛢𝛣𝐶𝐷𝛯𝐹𝐺𝛨𝛪𝐽𝛫𝐿𝛭𝛮𝛰𝛲𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝛸𝛶𝛧"), ...pairs(LO, '𝛢𝛣𝐶𝐷𝛯𝐹𝐺𝛨𝛪𝐽𝛫𝐿𝛭𝛮𝛰𝛲𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝛸𝛶𝛧') }, BoldGreek: { ...pairs(UP, "𝚨𝚩𝐂𝐃𝚵𝐅𝐆𝚮𝚰𝐉𝚱𝐋𝚳𝚴𝚶𝚸𝐐𝚪𝐒𝚻𝐔𝐕𝐖𝚾𝚼𝚭"), ...pairs(LO, '𝚨𝚩𝐂𝐃𝚵𝐅𝐆𝚮𝚰𝐉𝚱𝐋𝚳𝚴𝚶𝚸𝐐𝚪𝐒𝚻𝐔𝐕𝐖𝚾𝚼𝚭') } }, f = value876 => value877 => convert(M[value876], value877), macron = value878 => convert({ a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū' }, value878.toLowerCase()), circumflex = value879 => convert({ a: 'â', e: 'ê', i: 'î', o: 'ô', u: 'û', t: '†' }, value879.toLowerCase()), mixedItalic = value880 => [...value880]["map"](item84 => UP["includes"](item84) ? M["Italic"][item84] : M["BoldItalic"][item84] || item84).join(''), ML_CONS = { chh: 'ഛ', ksh: 'ക്ഷ', ngh: 'ങ', kh: 'ഖ', gh: 'ഘ', ch: 'ച', jh: 'ഝ', nj: 'ഞ', ng: 'ങ', th: 'ത', dh: 'ധ', ph: 'ഫ', bh: 'ഭ', sh: 'ഷ', zh: 'ഴ', ll: 'ള', rr: 'റ', k: 'ക', g: 'ഗ', c: 'ക', j: 'ജ', t: 'ട', d: 'ഡ', n: 'ന', p: 'പ', b: 'ബ', m: 'മ', y: 'യ', r: 'ര', l: 'ല', v: 'വ', w: 'വ', s: 'സ', h: 'ഹ', f: 'ഫ', z: 'സ', q: 'ക', x: "ക്സ" }, ML_VOW = [['aa', 'ആ', 'ാ'], ['ee', 'ഈ', 'ീ'], ['oo', 'ഊ', 'ൂ'], ['ai', 'ഐ', 'ൈ'], ['au', 'ഔ', 'ൗ'], ['a', 'അ', ''], ['i', 'ഇ', 'ി'], ['u', 'ഉ', 'ു'], ['e', 'എ', 'െ'], ['o', 'ഒ', 'ൊ']], ML_ORDER = Object["keys"](ML_CONS).sort((value881, value882) => value882.length - value881.length);
-    function malayalam(value883) { const helpers84 = { TJtcF: function (value884, value885, value886) { return value884(value885, value886); }, pujJo: function (left299, right282) { return left299 / right282; }, EYNYF: function (value887, value888) { return value887(value888); }, LebFJ: function (value889, value890) { return value889(value890); }, flZuE: function (left300, right283) { return left300 < right283; }, vleBy: function (left301, right284) { return left301 < right284; }, BsQeb: function (left302, right285) { return left302 / right285; }, yuXYj: function (left303, right286) { return left303 * right286; }, DkxJy: function (value891, value892, value893) { return value891(value892, value893); }, whSFr: function (left304, right287) { return left304 + right287; }, lGHTB: function (value894, value895) { return value894(value895); }, LlBle: function (value896, value897) { return value896(value897); }, SnWTm: function (left305, right288) { return left305 >= right288; }, ABRgm: function (left306, right289) { return left306 === right289; }, sqCXA: function (left307, right290) { return left307 + right290; }, CXFzb: function (left308, right291) { return left308 + right291; }, sndiu: "UkbKe" }, text28 = value883.toLowerCase(); let text29 = '', value898 = 0; const helper5 = value899 => ML_VOW.find(([item85]) => text28.startsWith(item85, value899)), helper6 = value900 => ML_ORDER.find(item86 => text28.startsWith(item86, value900)); while (helpers84.flZuE(value898, text28.length)) {
-        const value901 = helper5(value898), value902 = helpers84.EYNYF(helper6, value898);
-        if (value902) {
-            value898 += value902.length;
-            let left309 = ML_CONS[value902];
-            const value903 = helpers84.LlBle(helper5, value898);
-            if (value903)
-                value898 += value903[0x0].length, text29 += helpers84.whSFr(left309, value903[2]);
-            else {
-                if (helpers84.SnWTm(value898, text28.length) || !/[a-z]/.test(text28[value898])) {
-                    text29 += left309 + '്';
-                }
-                else
-                    helpers84.ABRgm(helper6(value898), value902) ? text29 += helpers84.sqCXA(left309, '്') : text29 += helpers84.CXFzb(left309, '്');
-            }
-        }
-        else {
-            if (value901) {
-                value898 += value901[0x0].length, text29 += value901[1];
-            }
-            else
-                text29 += text28[value898], value898 += 1;
-        }
-    } const options21 = { 'ന്': 'ൻ', 'ല്': 'ൽ', 'ര്': 'ർ', 'ള്': 'ൾ', 'ണ്': 'ൺ' }; return text29.replace(/([നലരളണ])്(?![\u0D00-\u0D7F])/g, (value904, left310) => options21[left310 + '്']); }
-    const STYLES = [macron, f("Mini"), f("Kata"), f('Kanji'), f("Squared"), f("Cherokee"), f("Canadian"), f("Tiny"), f('Mono'), f('SansBoldItalic'), f('Bold'), f("SansBold"), f("SansItalic"), f("Cased"), f("Coin"), circumflex, f("Cyr"), f("Armenian"), f('Greek'), f('Subscript'), f("Superscript"), f('Thai'), f('DoubleStruck'), f("BoldFraktur"), f("BlackSquared"), f("BoldScript"), f('Fraktur'), f("Fullwidth"), f('SmallCaps'), mixedItalic, f("ItalicGreek"), f("BoldGreek"), f("Tai"), malayalam, f('Circled'), f("BlackCircled"), f("Parenthesized"), f('Sans'), f("Script"), f('Yi'), combine('\u0336'), combine('\u0332'), combine('\u0333'), combine('\u0338'), combine('\u0305'), value905 => combine('\u0323')(value905).normalize('NFC'), value906 => combine('\u0303')(value906).normalize("NFC"), combine('\u0489'), combine('\u0334')], sampleList = () => STYLES['map']((item87, index8) => ''["concat"](index8 + 0x1, '.\x20')['concat'](item87(LX['FANCY_SAMPLE_TEXT']))).join('\x0a'), MAX = 60;
-    Cosmo({ pattern: "fancy", alias: ["fancylist"], fromMe: mode, desc: () => lang.DESC, usage: '.fancy\x20hello\x20\x20|\x20\x20.fancy\x2012\x20hello\x20\x20|\x20\x20.fancy\x20hello\x2012\x20\x20|\x20\x20.fancy\x20list', type: "utility" }, async (replyMessage) => { const helpers85 = { pivyM: function (value907, value908) { return value907(value908); }, zPmGM: function (left311, right292) { return left311 <= right292; }, kTZGU: function (value909, value910) { return value909(value910); }, PmVBO: function (left312, right293) { return left312 === right293; }, hSQlE: function (left313, right294) { return left313 - right294; }, pYVmV: function (left314, right295) { return left314 > right295; }, lChiZ: function (value911, value912, value913) { return value911(value912, value913); }, YGjtY: function (value914, value915) { return value914(value915); }, vkcie: function (left315, right296) { return left315 === right296; }, bBJFY: function (value916) { return value916(); }, eoUFL: function (left316, right297) { return left316 >= right297; }, WMamt: "JcRoH", BTeYL: "EgbDK", UoaNG: "SuxGY", uMvqz: function (left317, right298) { return left317 >= right298; }, WFWIU: function (value917, value918) { return value917(value918); }, QFRXF: function (left318, right299) { return left318 !== right299; }, HRvLT: 'kplRQ', AonJS: "osRId", bCIAE: function (value919, value920) { return value919(value920); } }; let text30 = helpers85['YGjtY'](String, replyMessage['body'] || '').trim(), left319 = null; if (helpers85.vkcie(replyMessage.command, 'fancylist') || /^(list|styles)$/i.test(text30))
-        return replyMessage.reply(''["concat"](lang["TITLE"], '\x0a\x0a')['concat'](lang["USAGE"], '\x0a\x0a')["concat"](lang['CODES'], '\x0a\x0a').concat(helpers85.bBJFY(sampleList))); const left320 = text30.match(/^(\d{1,2})(?:\s+([\s\S]+))?$/); if (left320 && helpers85.eoUFL(Number(left320[1]), 1) && helpers85.zPmGM(helpers85.kTZGU(Number, left320[1]), STYLES.length) && (left320[2] || replyMessage["reply_message"]?.text))
-        (left319 = helpers85.kTZGU(Number, left320[1]), text30 = left320[0x2] || ''.trim());
+    const options = {
+      "ന്": "ൻ",
+      "ല്": "ൽ",
+      "ര്": "ർ",
+      "ള്": "ൾ",
+      "ണ്": "ൺ"
+    };
+    return text2.replace(/([നലരളണ])്(?![\u0D00-\u0D7F])/g, (input, input2) => options[input2 + "്"]);
+  }
+  const STYLES = [
+    macron,
+    f("Mini"),
+    f("Kata"),
+    f("Kanji"),
+    f("Squared"),
+    f("Cherokee"),
+    f("Canadian"),
+    f("Tiny"),
+    f("Mono"),
+    f("SansBoldItalic"),
+    f("Bold"),
+    f("SansBold"),
+    f("SansItalic"),
+    f("Cased"),
+    f("Coin"),
+    circumflex,
+    f("Cyr"),
+    f("Armenian"),
+    f("Greek"),
+    f("Subscript"),
+    f("Superscript"),
+    f("Thai"),
+    f("DoubleStruck"),
+    f("BoldFraktur"),
+    f("BlackSquared"),
+    f("BoldScript"),
+    f("Fraktur"),
+    f("Fullwidth"),
+    f("SmallCaps"),
+    mixedItalic,
+    f("ItalicGreek"),
+    f("BoldGreek"),
+    f("Tai"),
+    malayalam,
+    f("Circled"),
+    f("BlackCircled"),
+    f("Parenthesized"),
+    f("Sans"),
+    f("Script"),
+    f("Yi"),
+    combine("̶"),
+    combine("̲"),
+    combine("̳"),
+    combine("̸"),
+    combine("̅"),
+    input => combine("̣")(input).normalize("NFC"),
+    input => combine("̃")(input).normalize("NFC"),
+    combine("҉"),
+    combine("̴")
+  ], 
+    sampleList = () => STYLES.map((item, item2) => "".concat(item2 + 1, ". ").concat(item(LX.FANCY_SAMPLE_TEXT))).join("\n"), 
+    MAX = 60;
+  Cosmo({
+    pattern: "fancy",
+    alias: ["fancylist"],
+    fromMe: mode,
+    desc: () => lang.DESC,
+    usage: ".fancy hello  |  .fancy 12 hello  |  .fancy hello 12  |  .fancy list",
+    type: "utility"
+  }, async (replyMessage) => {
+    let trimmedText = String((replyMessage.body || "")).trim(), 
+      sourceData = null;
+    if ((replyMessage.command === "fancylist") || /^(list|styles)$/i.test(trimmedText))
+      return replyMessage.reply("".concat(lang.TITLE, "\n\n").concat(lang.USAGE, "\n\n")["concat"](lang.CODES, "\n\n").concat(sampleList()));
+    const matches4 = trimmedText.match(/^(\d{1,2})(?:\s+([\s\S]+))?$/);
+    if (matches4 && (Number(matches4[1]) >= 1) && ((Number(matches4[1])) <= STYLES.length) && (matches4[2] || replyMessage.reply_message?.text))
+      (sourceData = Number(matches4[1]), trimmedText = matches4[2] || "".trim());
     else {
-        {
-            const left321 = text30.match(/^([\s\S]*\S)\s+(\d{1,2})$/);
-            if (left321 && helpers85.uMvqz(helpers85.WFWIU(Number, left321[2]), 1) && helpers85.zPmGM(Number(left321[2]), STYLES.length)) {
-                text30 = left321[0x1].trim(), left319 = Number(left321[2]);
-            }
+      {
+        const matches5 = trimmedText.match(/^([\s\S]*\S)\s+(\d{1,2})$/);
+        if (matches5 && ((Number(matches5[2])) >= 1) && (Number(matches5[2]) <= STYLES.length)) {
+          trimmedText = matches5[1].trim(), sourceData = Number(matches5[2]);
         }
-    } if (!text30)
-        text30 = helpers85["bCIAE"](String, replyMessage["reply_message"]?.["text"] || '').trim(); if (!text30)
-        return replyMessage.reply(''['concat'](lang["TITLE"], '\x0a\x0a')["concat"](lang["USAGE"], '\x0a\x0a')["concat"](lang["CODES"], '\x0a\x0a').concat(helpers85.bBJFY(sampleList))); if (helpers85.pYVmV(text30.length, MAX))
-        text30 = text30.slice(0, MAX); if (left319)
-        return replyMessage.reply(STYLES[helpers85.hSQlE(left319, 1)](text30)); const text31 = STYLES['map']((item88, index9) => ''["concat"](index9 + 0x1, '.\x20')['concat'](item88(text30))).join('\x0a'); return replyMessage.reply(''["concat"](lang["TITLE"], '\x0a\x0a')['concat'](text31, '\x0a\x0a').concat(helpers85.lChiZ(fmt, lang.HINT, { v1: text30.slice(0, 12) }))); });
+      }
+    }
+    if (!trimmedText)
+      trimmedText = (String((replyMessage.reply_message?.text || ""))).trim();
+    if (!trimmedText)
+      return replyMessage.reply("".concat(lang.TITLE, "\n\n").concat(lang.USAGE, "\n\n")["concat"](lang.CODES, "\n\n").concat(sampleList()));
+    if ((trimmedText.length > MAX))
+      trimmedText = trimmedText.slice(0, MAX);
+    if (sourceData)
+      return replyMessage.reply(STYLES[(sourceData - 1)](trimmedText));
+    const filePath8 = STYLES.map((item, item2) => "".concat(item2 + 1, ". ").concat(item(trimmedText))).join("\n");
+    return replyMessage.reply("".concat(lang.TITLE, "\n\n").concat(filePath8, "\n\n").concat(fmt(lang.HINT, ({ v1: trimmedText.slice(0, 12) }))));
+  });
 }

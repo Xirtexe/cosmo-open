@@ -1,224 +1,644 @@
-'use strict';
-const __L = () => require('../lib/lang/lang'), LX = new Proxy({}, { get: (value, value2) => typeof value2 === 'string' ? __L().getString('x_games')[value2] : undefined }), __fmt = (...value3) => __L().fmt(...value3), crypto = require("crypto"), { Cosmo, mode, config, dbController, isOwner } = require("../lib"), { caps, title } = require("../lib/utils/utils"), TTL = 900000, rint = (value4, left) => crypto.randomInt(value4, left + 1), pick = value5 => value5[rint(0, value5.length - 1)], shuffle = value6 => { const helpers = { dqVwS: function (left2, right) { return left2 - right; }, kqUIl: function (left3, right2) { return left3 > right2; }, SoqgN: function (value7, value8, value9) { return value7(value8, value9); } }, items = [...value6]; for (let value10 = helpers.dqVwS(items.length, 1); helpers.kqUIl(value10, 0); value10--) {
-    const value11 = helpers.SoqgN(rint, 0, value10);
-    [items[value10], items[value11]] = [items[value11], items[value10]];
-} return items; }, digits = left4 => String(left4 || '')['split']('@')[0x0].split(':')[0], head = (value12, value13) => ''['concat'](value13, '\x20').concat(title(value12)), boards = new Map(), words = new Map(), live = (value14, value15) => { const helpers2 = { TFdwj: function (left5, right3) { return left5 < right3; }, CycCQ: function (left6, right4) { return left6 || right4; } }, left7 = value14.get(value15); if (left7 && helpers2.TFdwj(left7.expires, Date.now()))
-    return value14.delete(value15), null; return helpers2.CycCQ(left7, null); }, put = (value16, value17, value18) => { return value16.set(value17, { ...value18, expires: Date.now() + TTL }), value16.get(value17); }, who = sock => digits(sock.fromMe ? sock['sock']['user']?.id : sock.sender), nameOf = value19 => value19.pushName || '+'.concat(who(value19));
-function addScore(value20, value21, name, right5 = 1) { const options = { COmND: 'gamescores' }; dbController.update("gamescores", value22 => { const value23 = value22[value20] = value22[value20] || {}, name2 = value23[value21] = value23[value21] || { name: name, points: 0 }; name2.name = name, name2.points += right5; }); }
-const LINES3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]], win3 = value24 => { const helpers3 = { GIEPf: function (left8, right6) { return left8 === right6; }, yCCLK: function (left9, right7) { return left9 === right7; } }; for (const [item, item2, item3] of LINES3)
-    if (value24[item] && helpers3.GIEPf(value24[item], value24[item2]) && helpers3.yCCLK(value24[item], value24[item3]))
-        return value24[item]; return value24.every(Boolean) ? 'draw' : null; };
-function minimax(value25, right8) { const helpers4 = { tSJjo: function (value26, value27) { return value26(value27); }, NvAEJ: function (value28, value29) { return value28(value29); }, askoH: function (left10, right9) { return left10 === right9; }, BMWsp: function (left11, right10) { return left11 === right10; }, YbmxE: "draw", UJNmG: function (left12, right11) { return left12 !== right11; }, yWWCR: "ZgZyy", dyRSP: 'KKSlB', hxJCV: function (value30, value31, value32) { return value30(value31, value32); }, uJifu: function (left13, right12) { return left13 === right12; }, sXOjc: function (left14, right13) { return left14 > right13; } }, left15 = helpers4.NvAEJ(win3, value25); if (helpers4.askoH(left15, 'O'))
-    return { score: 1 }; if (left15 === 'X')
-    return { score: -1 }; if (helpers4.BMWsp(left15, "draw"))
-    return { score: 0 }; let left16 = null; for (let value33 = 0; value33 < 9; value33++) {
+"use strict";
+const __L = () => require("../lib/lang/lang"), 
+  LX = new Proxy({}, { get: (value, propertyKey) => typeof propertyKey === "string" ? __L().getString("x_games")[propertyKey] : undefined }), 
+  __fmt = (...formatArguments) => __L().fmt(...formatArguments), 
+  crypto = require("crypto"), 
+  { Cosmo, mode, config, dbController, isOwner } = require("../lib"), 
+  { caps, title } = require("../lib/utils/utils"), 
+  TTL = 900000, 
+  rint = (input, left) => crypto.randomInt(input, left + 1), 
+  pick = items => items[rint(0, items.length - 1)], 
+  shuffle = input => {
+  const items = [...input];
+  for (let sourceData = (items.length - 1); (sourceData > 0); sourceData--) {
+    const sourceData2 = rint(0, sourceData);
+    [items[sourceData], items[sourceData2]] = [items[sourceData2], items[sourceData]];
+  }
+  return items;
+}, 
+  digits = jid => String(jid || "").split("@")[0].split(":")[0], 
+  head = (input, input2) => "".concat(input2, " ").concat(title(input)), 
+  boards = new Map(), 
+  words = new Map(), 
+  live = (input, input2) => {
+  const storedValue = input.get(input2);
+  if (storedValue && (storedValue.expires < Date.now()))
+    return input.delete(input2), null;
+  return (storedValue || (null));
+}, 
+  put = (input, input2, input3) => {
+  return input.set(input2, { ...input3, expires: Date.now() + TTL }), input.get(input2);
+}, 
+  who = sock => digits(sock.fromMe ? sock.sock.user?.id : sock.sender), 
+  nameOf = message => message.pushName || "+".concat(who(message));
+function addScore(input, input2, input3, input4 = 1) {
+  dbController.update("gamescores", input5 => {
+    const sourceData = input5[input] = input5[input] || {}, 
+      sourceData2 = sourceData[input2] = sourceData[input2] || { name: input3, points: 0 };
+    sourceData2.name = input3, sourceData2.points += input4;
+  });
+}
+const LINES3 = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6]
+], 
+  win3 = items => {
+  for (const [item, sourceData, sourceData2] of LINES3)
+    if (items[item] && (items[item] === items[sourceData]) && (items[item] === items[sourceData2]))
+      return items[item];
+  return items.every(Boolean) ? "draw" : null;
+};
+function minimax(input, input2) {
+  const sourceData = win3(input);
+  if ((sourceData === "O"))
+    return { score: 1 };
+  if (sourceData === "X")
+    return { score: -1 };
+  if ((sourceData === "draw"))
+    return { score: 0 };
+  let sourceData2 = null;
+  for (let move = 0; move < 9; move++) {
     {
-        if (value25[value33])
-            continue;
-        value25[value33] = right8;
-        const { score: left17 } = helpers4.hxJCV(minimax, value25, helpers4.askoH(right8, 'O') ? 'X' : 'O');
-        value25[value33] = null;
-        if (!left16 || (helpers4.uJifu(right8, 'O') ? helpers4.sXOjc(left17, left16.score) : left17 < left16.score))
-            left16 = { score: left17, move: value33 };
+      if (input[move])
+        continue;
+      input[move] = input2;
+      const { score } = minimax(input, ((input2 === "O") ? "X" : "O"));
+      input[move] = null;
+      if (!sourceData2 || ((input2 === "O") ? (score > sourceData2.score) : score < sourceData2.score))
+        sourceData2 = { score, move };
     }
-} return left16; }
-const NUM = ["1️⃣", "2️⃣", "3️⃣", '4️⃣', '5️⃣', '6️⃣', '7️⃣', "8️⃣", '9️⃣'], draw3 = value34 => [0x0, 0x3, 0x6]["map"](item4 => [0x0, 0x1, 0x2]["map"](item5 => ({ 'X': '❌', 'O': '⭕' }[value34[item4 + item5]] || NUM[item4 + item5]))["join"]('\x20')).join('\x0a'), ROWS = 6, COLS = 7, draw4 = value35 => ''.concat(NUM["slice"](0x0, 0x7).join(''), '\x0a') + Array['from']({ 'length': ROWS }, (value36, left18) => value35["slice"](left18 * COLS, left18 * COLS + COLS)["map"](item6 => ({ 'R': '🔴', 'Y': '🟡' }[item6] || '⚪'))["join"]('')).join('\x0a');
-function win4(value37) { const helpers5 = { zvgxg: function (value38, value39) { return value38(value39); }, KgAPu: function (left19, right14) { return left19 < right14; }, bSmvV: function (left20, right15) { return left20 === right15; }, qeSbN: 'arBft', njAvz: 'MCYtt', kfVhA: "gMzbq", AppDv: "draw" }, helper = (left21, left22) => left21 >= 0 && left21 < ROWS && left22 >= 0 && left22 < COLS ? value37[left21 * COLS + left22] : null; for (let value40 = 0; helpers5.KgAPu(value40, ROWS); value40++) {
-    for (let value41 = 0; value41 < COLS; value41++) {
-        {
-            const right16 = helper(value40, value41);
-            if (!right16)
-                continue;
-            for (const [item7, item8] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-                {
-                    if ([0x1, 0x2, 0x3].every(item9 => helper(value40 + item7 * item9, value41 + item8 * item9) === right16))
-                        return right16;
-                }
-            }
+  }
+  return sourceData2;
+}
+const NUM = [
+  "1️⃣",
+  "2️⃣",
+  "3️⃣",
+  "4️⃣",
+  "5️⃣",
+  "6️⃣",
+  "7️⃣",
+  "8️⃣",
+  "9️⃣"
+], 
+  draw3 = input => [0, 3, 6].map(item => [0, 1, 2].map(item2 => ({ "X": "❌", "O": "⭕" }[input[item + item2]] || NUM[item + item2])).join(" ")).join("\n"), 
+  ROWS = 6, 
+  COLS = 7, 
+  draw4 = text => "".concat(NUM.slice(0, 7).join(""), "\n") + Array.from({ "length": ROWS }, (input, input2) => text.slice(input2 * COLS, input2 * COLS + COLS).map(input3 => ({ "R": "🔴", "Y": "🟡" }[input3] || "⚪"))["join"]("")).join("\n");
+function win4(items) {
+  const helper = (input, input2) => input >= 0 && input < ROWS && input2 >= 0 && input2 < COLS ? items[input * COLS + input2] : null;
+  for (let index = 0; (index < ROWS); index++) {
+    for (let index2 = 0; index2 < COLS; index2++) {
+      {
+        const sourceData = helper(index, index2);
+        if (!sourceData)
+          continue;
+        for (const [sourceData2, sourceData3] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+          {
+            if ([1, 2, 3].every(item => helper(index + sourceData2 * item, index2 + sourceData3 * item) === sourceData))
+              return sourceData;
+          }
         }
+      }
     }
-} return value37.every(Boolean) ? "draw" : null; }
-const drop = (value42, value43, right17) => { const helpers6 = { WccKT: function (left23, right18) { return left23 + right18; }, YOnVI: function (left24, right19) { return left24 - right19; }, vxjKo: function (left25, right20) { return left25 >= right20; }, URwmA: function (left26, right21) { return left26 * right21; }, cOPMz: function (left27, right22) { return left27 === right22; }, mhbpu: "lyvTv", tpxUC: "rQjHx" }; for (let value44 = helpers6.YOnVI(ROWS, 1); helpers6.vxjKo(value44, 0); value44--)
-    if (!value42[helpers6.WccKT(helpers6.URwmA(value44, COLS), value43)])
-        return (value42[helpers6.WccKT(helpers6.URwmA(value44, COLS), value43)] = right17, true); return false; };
-function botCol(value45) { const helpers7 = { pKPzS: function (value46, value47) { return value46(value47); }, JQpeQ: "NbGXn", FebLR: function (left28, right23) { return left28 === right23; }, tkaha: function (value48, value49, value50) { return value48(value49, value50); } }, items2 = [...Array(COLS)["keys"]()].filter(item10 => !value45[item10]), helper2 = (value51, value52) => { {
-    const items3 = [...value45];
-    return drop(items3, value51, value52), helpers7.FebLR(helpers7.pKPzS(win4, items3), value52);
-} }; for (const value53 of items2)
-    if (helpers7.tkaha(helper2, value53, 'Y'))
-        return value53; for (const value54 of items2)
-    if (helpers7.tkaha(helper2, value54, 'R'))
-        return value54; const items4 = items2.filter(item11 => item11 >= 2 && item11 <= 4); return helpers7.pKPzS(pick, items4.length ? items4 : items2); }
-function startBoard(left29) { const helpers8 = { lzUnb: function (value55, value56, value57) { return value55(value56, value57); }, iLrbG: function (left30, right24) { return left30 === right24; }, Tuhdi: "stop", IZrBc: function (left31, right25) { return left31 === right25; }, bPaxG: function (value58, value59) { return value58(value59); }, jJMdY: function (value60, value61) { return value60(value61); }, FYpsC: "ttt", lmXIT: function (left32, right26) { return left32 * right26; }, tcRKE: function (left33, right27) { return left33 === right27; }, RnvlK: "bot", mhCAd: "Cosmo", HwWbO: "play", wFufA: "1-9", YAZeB: '1-7', WXrDG: function (left34, right28) { return left34 + right28; }, Mmilh: function (left35, right29) { return left35 + right29; }, weUcH: function (value62, value63, value64) { return value62(value63, value64); }, wcfoR: function (left36, right30) { return left36 === right30; }, FBKov: function (left37, right31) { return left37 === right31; }, GciYc: function (value65, value66) { return value65(value66); } }; return async (reply) => { const jid = reply.jid, value67 = reply["args"][0x0] || ''.toLowerCase(), left38 = helpers8.lzUnb(live, boards, jid); if (helpers8.iLrbG(value67, "stop")) {
-    if (left38 && helpers8.IZrBc(left38.kind, left29))
+  }
+  return items.every(Boolean) ? "draw" : null;
+}
+const drop = (input, input2, input3) => {
+  for (let sourceData = (ROWS - 1); (sourceData >= 0); sourceData--)
+    if (!input[(((sourceData * COLS)) + input2)])
+      return (input[(((sourceData * COLS)) + input2)] = input3, true);
+  return false;
+};
+function botCol(input) {
+  const filteredItems = [...Array(COLS).keys()].filter(item => !input[item]), 
+    helper = (input2, input3) => {
+    {
+      const plugins = [...input];
+      return drop(plugins, input2, input3), ((win4(plugins)) === input3);
+    }
+  };
+  for (const fileName of filteredItems)
+    if (helper(fileName, "Y"))
+      return fileName;
+  for (const fileName2 of filteredItems)
+    if (helper(fileName2, "R"))
+      return fileName2;
+  const filteredItems2 = filteredItems.filter(chatJid => chatJid >= 2 && chatJid <= 4);
+  return pick((filteredItems2.length ? filteredItems2 : filteredItems));
+}
+function startBoard(chatJid) {
+  return async (reply) => {
+    const jid = reply.jid, 
+      subcommand = reply.args[0] || "".toLowerCase(), 
+      sourceData = live(boards, jid);
+    if ((subcommand === "stop")) {
+      if (sourceData && (sourceData.kind === chatJid))
         return boards.delete(jid), reply.reply("🛑 ".concat(caps(LX.GAME_STOPPED)));
-    return reply.reply(helpers8.bPaxG(caps, LX.NO_GAME_RUNNING_HERE));
-} if (left38)
-    return reply.reply("⚠️ "["concat"](helpers8['jJMdY'](caps, LX["A_GAME_IS_ALREADY_RUNNING"]), '\x0a')['concat'](caps(LX["W_USE"]), '\x20').concat(reply.prefix, "endgame")); const status = put(boards, jid, { kind: left29, status: 'lobby', board: helpers8["bPaxG"](Array, left29 === "ttt" ? 0x9 : helpers8["lmXIT"](ROWS, COLS)).fill(null), players: [{ id: helpers8.jJMdY(who, reply), name: nameOf(reply) }], turn: 0 }); if (helpers8.tcRKE(value67, 'bot'))
-    return status["players"].push({ id: "bot", name: "Cosmo" }), status.status = "play", reply.reply(helpers8.lzUnb(boardText, status, ''["concat"](helpers8["jJMdY"](caps, LX["YOU_PLAY_FIRST"]), " — ")["concat"](helpers8["bPaxG"](caps, LX["W_SEND"]), '\x20').concat(helpers8.tcRKE(left29, "ttt") ? "1-9" : "1-7"))); return reply.reply(helpers8.WXrDG(helpers8.Mmilh(''.concat(helpers8.weUcH(head, helpers8.wcfoR(left29, "ttt") ? LX.T_TIC_TAC_TOE : LX.T_CONNECT_4, helpers8.FBKov(left29, "ttt") ? '❌' : '🔴'), '\x0a\x0a'), ''.concat(helpers8.jJMdY(caps, helpers8.weUcH(__fmt, LX.IS_WAITING_FOR_AN_OPPONENT, { v1: helpers8.bPaxG(nameOf, reply) })), '\x0a')) + ''["concat"](helpers8["jJMdY"](caps, LX['W_SEND']), " *join* ").concat(helpers8.bPaxG(caps, LX.W_TO_PLAY), '\x0a'), ''["concat"](helpers8["GciYc"](caps, LX["W_OR"]), '\x20')["concat"](reply["prefix"]).concat(left29, " bot"))); }; }
-const marks = value68 => value68.kind === "ttt" ? ['X', 'O'] : ['R', 'Y'], icon = (value69, value70) => ({ X: '❌', O: '⭕', R: '🔴', Y: '🟡' }[marks(value69)[value70]]);
-function boardText(value71, value72) { const helpers9 = { eKlpW: function (left39, right32) { return left39 + right32; }, JyBOw: function (value73, value74, value75) { return value73(value74, value75); }, UVDFJ: function (left40, right33) { return left40 === right33; }, iCTdY: function (left41, right34) { return left41 === right34; }, IHBFo: function (value76, value77, value78) { return value76(value77, value78); }, itajA: "ttt", fiotS: function (value79, value80) { return value79(value80); } }, [item12, item13] = value71.players; return helpers9.eKlpW(''.concat(helpers9.JyBOw(head, helpers9.UVDFJ(value71.kind, "ttt") ? LX.T_TIC_TAC_TOE : LX.T_CONNECT_4, helpers9.iCTdY(value71.kind, "ttt") ? '❌' : '🔴'), '\x0a') + ''["concat"](helpers9['JyBOw'](icon, value71, 0x0), '\x20')["concat"](item12['name'], '\x20\x20')["concat"](caps(LX["W_VS"]), '\x20\x20')['concat'](helpers9["IHBFo"](icon, value71, 0x1), '\x20').concat(item13.name, '\x0a\x0a'), ''["concat"](helpers9["UVDFJ"](value71['kind'], "ttt") ? helpers9["fiotS"](draw3, value71['board']) : draw4(value71["board"]), '\x0a\x0a').concat(value72)); }
-async function finish(jid2, value81, value82) { const helpers10 = { iCjxF: function (left42, right35) { return left42 === right35; }, XNCpF: "draw", pNwpj: function (value83, value84, value85) { return value83(value84, value85); }, ypOzZ: function (value86, value87) { return value86(value87); }, wRafZ: function (left43, right36) { return left43 !== right36; }, qcyOV: "bot", WRVih: function (value88, value89, value90, value91, value92) { return value88(value89, value90, value91, value92); }, kRtep: function (value93, value94, value95) { return value93(value94, value95); } }; boards.delete(jid2.jid); if (helpers10.iCjxF(value82, "draw"))
-    return jid2.reply(helpers10.pNwpj(boardText, value81, "🤝 ".concat(caps(LX.W_DRAW)))); const name3 = value81.players[helpers10['ypOzZ'](marks, value81).indexOf(value82)]; if (helpers10.wRafZ(name3.id, "bot"))
-    helpers10.WRVih(addScore, jid2.jid, name3.id, name3.name, 3); return jid2.reply(helpers10.kRtep(boardText, value81, "🏆 ".concat(caps(helpers10.pNwpj(__fmt, LX.NAME_WINS, { name: name3.name }))))); }
-async function boardListener(reply2, value96) {
-    const helpers11 = { RnGcy: function (value97, value98) { return value97(value98); }, JHQSx: function (left44, right37) { return left44 > right37; }, WmmRi: function (value99, value100, value101) { return value99(value100, value101); }, CiFBp: "rock", mxlcd: "paper", VDmCy: 'scissors', rxxld: function (value102, value103) { return value102(value103); }, ydvqr: function (left45, right38) { return left45 === right38; }, qMYaM: function (left46, right39) { return left46 === right39; }, rKzIY: function (value104, value105, value106, value107, value108) { return value104(value105, value106, value107, value108); }, QZsut: function (value109, value110) { return value109(value110); }, xYytm: function (left47, right40) { return left47 < right40; }, AVjtH: function (left48, right41) { return left48 || right41; }, oAzDi: function (left49, right42) { return left49 !== right42; }, rNcBo: 'ZUYlO', dgaIy: "vMlnr", BEqVP: function (left50, right43) { return left50 === right43; }, OloZk: "ttt", MBptp: function (value111, value112) { return value111(value112); }, SHwEN: "WZDfp", dVofO: function (value113, value114, value115, value116) { return value113(value114, value115, value116); }, mpmDX: function (value117, value118, value119) { return value117(value118, value119); }, UNdnr: function (value120, value121) { return value120(value121); }, ygcmC: function (left51, right44) { return left51 === right44; }, NcDIQ: function (left52, right45) { return left52 !== right45; }, bAjOY: "fqdiU", GTVtL: "NSbaU", uZmds: '5|2|1|0|4|3', nBsEi: 'play', oTLtQ: function (value122, value123, value124) { return value122(value123, value124); }, KJvSU: "join", nLdYP: function (left53, right46) { return left53 === right46; }, Wcgxf: function (value125, value126) { return value125(value126); }, pqDRj: function (value127, value128) { return value127(value128); }, Orozs: function (value129, value130) { return value129(value130); }, srTwf: "JaXRL", BAIOX: function (value131, value132) { return value131(value132); }, OOSOm: function (value133, value134) { return value133(value134); }, srRIL: function (value135) { return value135(); }, BiHZz: function (left54, right47) { return left54 - right47; }, IXPsQ: "bot", uUcKS: function (left55, right48) { return left55 < right48; }, ATGqw: function (value136, value137, value138) { return value136(value137, value138); }, utzwX: function (value139, value140) { return value139(value140); }, VnZJr: function (left56, right49) { return left56 + right49; } }, status2 = helpers11.mpmDX(live, boards, reply2.jid);
-    if (!status2)
-        return false;
-    const text = value96["trim"]().toLowerCase(), id = helpers11.UNdnr(who, reply2);
-    if (helpers11.ygcmC(status2.status, "lobby")) {
-        {
-            {
-                if (helpers11.NcDIQ(text, "join") || helpers11.nLdYP(id, status2["players"][0x0].id))
-                    return false;
-                status2["players"].push({ id: id, name: nameOf(reply2) });
-                status2.status = "play";
-                status2.expires = Date.now() + TTL;
-                await reply2.reply(boardText(status2, "▶️ ".concat(helpers11.MBptp(caps, helpers11.oTLtQ(__fmt, LX.NAME_TURN, { name: status2["players"][0x0].name })))));
-                return true;
-            }
-        }
+      return reply.reply(caps(LX.NO_GAME_RUNNING_HERE));
     }
-    const right50 = status2.kind === "ttt" ? 9 : 7;
-    if (!/^\d$/.test(text) || helpers11.xYytm(helpers11.MBptp(Number, text), 1) || helpers11.Wcgxf(Number, text) > right50)
-        return false;
-    const id2 = status2.players[status2.turn];
-    if (helpers11.NcDIQ(id2.id, id))
-        return false;
-    const right51 = helpers11.pqDRj(marks, status2)[status2.turn], value141 = helpers11.Orozs(Number, text) - 1;
-    if (helpers11.BEqVP(status2.kind, "ttt")) {
-        if (status2.board[value141]) {
-            return await reply2.reply(helpers11.BAIOX(caps, LX.THAT_SQUARE_IS_TAKEN)), true;
-        }
-        status2.board[value141] = right51;
-    }
-    else {
-        if (!helpers11.dVofO(drop, status2.board, value141, right51))
-            return await reply2.reply(helpers11.OOSOm(caps, LX.THAT_COLUMN_IS_FULL)), true;
-    }
-    const helper3 = async () => { {
-        const value142 = helpers11.BEqVP(status2.kind, "ttt") ? helpers11.QZsut(win3, status2.board) : helpers11.MBptp(win4, status2.board);
-        if (value142) {
-            return await helpers11.dVofO(finish, reply2, status2, value142), true;
-        }
-        return false;
-    } };
-    if (await helpers11.srRIL(helper3))
+    if (sourceData)
+      return reply.reply("⚠️ ".concat((caps(LX.A_GAME_IS_ALREADY_RUNNING)), "\n")["concat"](caps(LX.W_USE), " ").concat(reply.prefix, "endgame"));
+    const status = put(boards, jid, {
+      kind: chatJid,
+      status: "lobby",
+      board: Array((chatJid === "ttt" ? 9 : (ROWS * COLS))).fill(null),
+      players: [{ id: who(reply), name: nameOf(reply) }],
+      turn: 0
+    });
+    if ((subcommand === "bot"))
+      return status.players.push({ id: "bot", name: "Cosmo" }), status.status = "play", reply.reply((boardText(status, ("".concat((caps(LX.YOU_PLAY_FIRST)), " — ")["concat"]((caps(LX.W_SEND)), " ").concat((chatJid === "ttt") ? "1-9" : "1-7")))));
+    return reply.reply((((("".concat(head(((chatJid === "ttt") ? LX.T_TIC_TAC_TOE : LX.T_CONNECT_4), ((chatJid === "ttt") ? "❌" : "🔴")), "\n\n")) + ("".concat((caps(((__fmt(LX.IS_WAITING_FOR_AN_OPPONENT, ({ v1: nameOf(reply) })))))), "\n"))) + "".concat((caps(LX.W_SEND)), " *join* ").concat(caps(LX.W_TO_PLAY), "\n")) + ("".concat((caps(LX.W_OR)), " ")["concat"](reply.prefix).concat(chatJid, " bot"))));
+  };
+}
+const marks = input => input.kind === "ttt" ? ["X", "O"] : ["R", "Y"], 
+  icon = (input, input2) => ({
+  X: "❌",
+  O: "⭕",
+  R: "🔴",
+  Y: "🟡"
+}[marks(input)[input2]]);
+function boardText(input, input2) {
+  const [sourceData, sourceData2] = input.players;
+  return (("".concat(head(((input.kind === "ttt") ? LX.T_TIC_TAC_TOE : LX.T_CONNECT_4), ((input.kind === "ttt") ? "❌" : "🔴")), "\n") + "".concat(icon(input, 0), " ")["concat"](sourceData.name, "  ")["concat"](caps(LX.W_VS), "  ")["concat"](icon(input, 1), " ").concat(sourceData2.name, "\n\n")) + ("".concat((input.kind === "ttt") ? (draw3(input.board)) : draw4(input.board), "\n\n").concat(input2)));
+}
+async function finish(chatJid, chatJid2, chatJid3) {
+  boards.delete(chatJid.jid);
+  if ((chatJid3 === "draw"))
+    return chatJid.reply(boardText(chatJid2, "🤝 ".concat(caps(LX.W_DRAW))));
+  const service = chatJid2.players[marks(chatJid2).indexOf(chatJid3)];
+  if ((service.id !== "bot"))
+    addScore(chatJid.jid, service.id, service.name, 3);
+  return chatJid.reply((boardText(chatJid2, ("🏆 ".concat(caps(__fmt(LX.NAME_WINS, ({ name: service.name }))))))));
+}
+async function boardListener(chatJid, text2) {
+  const response = live(boards, chatJid.jid);
+  if (!response)
+    return false;
+  const text = text2.trim().toLowerCase(), 
+    id = who(chatJid);
+  if ((response.status === "lobby")) {
+    {
+      {
+        if ((text !== "join") || (id === response.players[0].id))
+          return false;
+        response.players.push({ id, name: nameOf(chatJid) });
+        response.status = "play";
+        response.expires = Date.now() + TTL;
+        await chatJid.reply(boardText(response, "▶️ ".concat((caps((__fmt(LX.NAME_TURN, ({ name: response.players[0].name }))))))));
         return true;
-    status2.turn = helpers11.BiHZz(1, status2.turn);
-    if (helpers11.qMYaM(status2['players'][status2["turn"]].id, "bot")) {
-        if (status2.kind === "ttt") {
-            const items5 = status2['board']["map"]((item14, index) => item14 ? null : index).filter(item15 => item15 !== null);
-            status2.board[helpers11.uUcKS(helpers11.ATGqw(rint, 0, 99), 15) ? helpers11.utzwX(pick, items5) : helpers11['ATGqw'](minimax, [...status2["board"]], 'O').move] = 'O';
-        }
-        else
-            drop(status2.board, helpers11.Wcgxf(botCol, status2.board), 'Y');
-        if (await helper3())
-            return true;
-        status2.turn = 0;
+      }
     }
-    return status2.expires = helpers11.VnZJr(Date.now(), TTL), await reply2.reply(helpers11.mpmDX(boardText, status2, '▶️\x20'.concat(caps(helpers11.ATGqw(__fmt, LX.NAME_TURN, { name: status2["players"][status2['turn']].name }))))), true;
+  }
+  const sourceData = response.kind === "ttt" ? 9 : 7;
+  if (!/^\d$/.test(text) || ((Number(text)) < 1) || Number(text) > sourceData)
+    return false;
+  const id2 = response.players[response.turn];
+  if ((id2.id !== id))
+    return false;
+  const selectedValue = marks(response)[response.turn], 
+    sourceData2 = Number(text) - 1;
+  if ((response.kind === "ttt")) {
+    if (response.board[sourceData2]) {
+      return await chatJid.reply(caps(LX.THAT_SQUARE_IS_TAKEN)), true;
+    }
+    response.board[sourceData2] = selectedValue;
+  }
+  else {
+    if (!drop(response.board, sourceData2, selectedValue))
+      return await chatJid.reply(caps(LX.THAT_COLUMN_IS_FULL)), true;
+  }
+  const helper = async () => {
+    {
+      const sourceData3 = (response.kind === "ttt") ? win3(response.board) : win4(response.board);
+      if (sourceData3) {
+        return await finish(chatJid, response, sourceData3), true;
+      }
+      return false;
+    }
+  };
+  if (await helper())
+    return true;
+  response.turn = (1 - response.turn);
+  if ((response.players[response.turn].id === "bot")) {
+    if (response.kind === "ttt") {
+      const filteredItems3 = response.board.map((input, index) => input ? null : index).filter(item => item !== null);
+      response.board[((rint(0, 99)) < 15) ? pick(filteredItems3) : minimax(([...response.board]), "O").move] = "O";
+    }
+    else
+      drop(response.board, botCol(response.board), "Y");
+    if (await helper())
+      return true;
+    response.turn = 0;
+  }
+  return response.expires = (Date.now() + TTL), await chatJid.reply((boardText(response, ("▶️ ".concat(caps(__fmt(LX.NAME_TURN, ({ name: response.players[response.turn].name })))))))), true;
 }
-Cosmo({ pattern: "ttt", fromMe: mode, desc: () => LX.TIC_TAC_TOE_VS_A, usage: ".ttt  |  .ttt bot  |  .ttt stop", type: "game" }, startBoard("ttt")), Cosmo({ pattern: 'c4', fromMe: mode, desc: () => LX.CONNECT_4_VS_A_FRIEND, usage: ".c4  |  .c4 bot  |  .c4 stop", type: "game" }, startBoard('c4'));
-const WORDLE = ("about above actor adult agent alarm album alert alike alive allow alone angel anger angle apple april arena argue arise armor aside asset audio avoid awake award aware basic beach beard beast begin being below bench berry black blade blame blank blast blaze blend bless blind block blood bloom board boost brain brand bread break brick bride brief bring broad brown brush build cabin cable candy carry catch cause chain chair chalk charm chart chase cheap check cheek cheer chess chest chief child chill choir civil claim class clean clear clerk click cliff climb clock close cloud coach coast color couch could count court cover craft crane crash crazy cream crime cross crowd crown cycle daily dance death delay depth dirty doubt dozen draft drama dream dress drift drink drive eager early earth eight elite empty enemy enjoy enter equal error event every exact exist extra faith false fancy fault feast fever field fifth fifty fight final first flame flash fleet flesh float flood floor flour fluid focus force forth forty found frame fresh front fruit fully giant given glass globe glory grace grade grain grand grant grape graph grasp grass great green greet grief gross group grown guard guess guest guide habit happy harsh heart heavy hello hence honey honor horse hotel house human humor ideal image imply index inner input irony issue ivory jelly joint judge juice knife knock known label labor large laser later laugh layer learn lease least leave legal lemon level light limit linen local logic loose lucky lunch magic major maker march match maybe mayor meant media melon mercy merge merit metal meter might minor minus mixed model money month moral motor mount mouse mouth movie music naive nasty nerve never newly night noise north novel nurse ocean offer often olive onion opera orbit order other ought outer owner paint panel paper party pasta patch pause peace pearl phase phone photo piano piece pilot pitch pixel pizza place plain plane plant plate plaza point polar power press price pride prime print prize proof proud pulse punch pupil queen quest quick quiet quite quote radio raise range rapid ratio reach react ready realm rebel refer relax reply rider ridge right rigid river robot rocky rough round route royal rural salad sauce scale scare scene scope score sense serve seven shade shake shall shape share sharp sheep sheet shelf shell shift shine shirt shock shoot short shout sight silly since sixth skill sleep slice slide small smart smile smoke snake solar solid solve sorry sound south space spare speak speed spell spend spice spoon sport spray staff stage stair stamp stand stare start state steak steam steel stick still stock stone store storm story strip study stuff style sugar suite sunny super sweet swing table taste teach thank theme there thick thing think third those three throw thumb tiger tight tired title toast today token tooth topic total touch tough tower trace track trade trail train treat trend trial tribe trick truck truly trust truth twice uncle under union unity until upper upset urban usage usual valid value video virus visit vital vocal voice waste watch water weigh wheel where which while white whole whose woman world worry worth would wound write wrong youth zebra").split('\x20'), HANG = ["elephant", "coconut", "backwater", 'monsoon', "keyboard", "whatsapp", "computer", "festival", 'mountain', "chocolate", "umbrella", "notebook", "calendar", "football", "sunshine", "treasure", "kingdom", 'library', "guitar", 'rainbow', "bicycle", "vacation", "lantern", "pineapple", "dolphin", "volcano", "galaxy", "pyramid", 'butterfly', "telescope"];
-function wordleRow(value143, value144) { const helpers12 = { fgTlK: function (value145, value146, value147, value148) { return value145(value146, value147, value148); }, pCVOW: 'wordle', Mhcuf: function (value149, value150, value151) { return value149(value150, value151); }, JyqyO: function (value152, value153) { return value152(value153); }, kcVCa: function (value154, value155) { return value154(value155); }, ZsonW: function (value156, value157) { return value156(value157); }, OWkYa: function (value158, value159) { return value158(value159); }, RxjYm: '<word>', yqbXv: function (left57, right52) { return left57 === right52; }, IzStX: function (value160, value161) { return value160(value161); }, YFIuh: function (left58, right53) { return left58 === right53; }, RfUOy: "Bdpsj", lqujY: "JeITY", jeECU: "sabGk", YnlNS: function (left59, right54) { return left59 === right54; }, VuClF: function (left60, right55) { return left60 !== right55; }, KkNcQ: "BeRbJ" }, value162 = Array(0x5).fill('⬛'), items6 = [...value144]; for (let value163 = 0; value163 < 5; value163++)
-    if (value143[value163] === value144[value163]) {
-        value162[value163] = '🟩', items6[value163] = null;
-    } for (let value164 = 0; value164 < 5; value164++) {
+Cosmo({
+  pattern: "ttt",
+  fromMe: mode,
+  desc: () => LX.TIC_TAC_TOE_VS_A,
+  usage: ".ttt  |  .ttt bot  |  .ttt stop",
+  type: "game"
+}, startBoard("ttt")), Cosmo({
+  pattern: "c4",
+  fromMe: mode,
+  desc: () => LX.CONNECT_4_VS_A_FRIEND,
+  usage: ".c4  |  .c4 bot  |  .c4 stop",
+  type: "game"
+}, startBoard("c4"));
+const WORDLE = "about above actor adult agent alarm album alert alike alive allow alone angel anger angle apple april arena argue arise armor aside asset audio avoid awake award aware basic beach beard beast begin being below bench berry black blade blame blank blast blaze blend bless blind block blood bloom board boost brain brand bread break brick bride brief bring broad brown brush build cabin cable candy carry catch cause chain chair chalk charm chart chase cheap check cheek cheer chess chest chief child chill choir civil claim class clean clear clerk click cliff climb clock close cloud coach coast color couch could count court cover craft crane crash crazy cream crime cross crowd crown cycle daily dance death delay depth dirty doubt dozen draft drama dream dress drift drink drive eager early earth eight elite empty enemy enjoy enter equal error event every exact exist extra faith false fancy fault feast fever field fifth fifty fight final first flame flash fleet flesh float flood floor flour fluid focus force forth forty found frame fresh front fruit fully giant given glass globe glory grace grade grain grand grant grape graph grasp grass great green greet grief gross group grown guard guess guest guide habit happy harsh heart heavy hello hence honey honor horse hotel house human humor ideal image imply index inner input irony issue ivory jelly joint judge juice knife knock known label labor large laser later laugh layer learn lease least leave legal lemon level light limit linen local logic loose lucky lunch magic major maker march match maybe mayor meant media melon mercy merge merit metal meter might minor minus mixed model money month moral motor mount mouse mouth movie music naive nasty nerve never newly night noise north novel nurse ocean offer often olive onion opera orbit order other ought outer owner paint panel paper party pasta patch pause peace pearl phase phone photo piano piece pilot pitch pixel pizza place plain plane plant plate plaza point polar power press price pride prime print prize proof proud pulse punch pupil queen quest quick quiet quite quote radio raise range rapid ratio reach react ready realm rebel refer relax reply rider ridge right rigid river robot rocky rough round route royal rural salad sauce scale scare scene scope score sense serve seven shade shake shall shape share sharp sheep sheet shelf shell shift shine shirt shock shoot short shout sight silly since sixth skill sleep slice slide small smart smile smoke snake solar solid solve sorry sound south space spare speak speed spell spend spice spoon sport spray staff stage stair stamp stand stare start state steak steam steel stick still stock stone store storm story strip study stuff style sugar suite sunny super sweet swing table taste teach thank theme there thick thing think third those three throw thumb tiger tight tired title toast today token tooth topic total touch tough tower trace track trade trail train treat trend trial tribe trick truck truly trust truth twice uncle under union unity until upper upset urban usage usual valid value video virus visit vital vocal voice waste watch water weigh wheel where which while white whole whose woman world worry worth would wound write wrong youth zebra".split(" "), 
+  HANG = [
+  "elephant",
+  "coconut",
+  "backwater",
+  "monsoon",
+  "keyboard",
+  "whatsapp",
+  "computer",
+  "festival",
+  "mountain",
+  "chocolate",
+  "umbrella",
+  "notebook",
+  "calendar",
+  "football",
+  "sunshine",
+  "treasure",
+  "kingdom",
+  "library",
+  "guitar",
+  "rainbow",
+  "bicycle",
+  "vacation",
+  "lantern",
+  "pineapple",
+  "dolphin",
+  "volcano",
+  "galaxy",
+  "pyramid",
+  "butterfly",
+  "telescope"
+];
+function wordleRow(input, input2) {
+  const sourceData = Array(5).fill("⬛"), 
+    plugins = [...input2];
+  for (let index = 0; index < 5; index++)
+    if (input[index] === input2[index]) {
+      sourceData[index] = "🟩", plugins[index] = null;
+    }
+  for (let index2 = 0; index2 < 5; index2++) {
     {
-        if (helpers12.YnlNS(value162[value164], '🟩'))
-            continue;
-        const value165 = items6.indexOf(value143[value164]);
-        if (helpers12.VuClF(value165, -1)) {
-            value162[value164] = '🟨', items6[value165] = null;
-        }
+      if ((sourceData[index2] === "🟩"))
+        continue;
+      const itemIndex = plugins.indexOf(input[index2]);
+      if ((itemIndex !== (-1))) {
+        sourceData[index2] = "🟨", plugins[itemIndex] = null;
+      }
     }
-} return value162.join(''); }
-Cosmo({ pattern: "wordle", fromMe: mode, desc: () => LX.GUESS_THE_5_LETTER_WORD, usage: '.wordle\x20\x20|\x20\x20.wordle\x20<word>', type: "game" }, async (reply3) => { const helpers13 = { XpDJk: function (left61, right56) { return left61 + right56; }, TOrdv: function (left62, right57) { return left62 * right57; }, rfMuk: function (left63, right58) { return left63 === right58; }, ZieqS: "stop", mtDkg: function (left64, right59) { return left64 !== right59; }, TJyfJ: "MgyBT", MZrLT: "InZca", xhpKh: "wordle", tLtsH: function (value166, value167) { return value166(value167); }, legaT: function (value168, value169, value170, value171) { return value168(value169, value170, value171); }, yRHcd: function (value172, value173, value174) { return value172(value173, value174); }, WLvlP: function (value175, value176) { return value175(value176); }, yLEdp: function (value177, value178, value179) { return value177(value178, value179); }, UWcAr: function (left65, right60) { return left65 !== right60; }, nQgsl: 'LKwKD', fyjhf: "mkVRp", GGgsc: function (value180, value181, value182, value183, value184) { return value180(value181, value182, value183, value184); }, gankE: function (value185, value186) { return value185(value186); }, Jahfj: function (value187, value188, value189) { return value187(value188, value189); }, LOnGw: function (value190, value191) { return value190(value191); }, JhfDO: function (left66, right61) { return left66 >= right61; }, IIfUY: function (value192, value193, value194) { return value192(value193, value194); }, TchQS: function (value195, value196, value197) { return value195(value196, value197); } }, jid3 = reply3.jid, value198 = reply3['args'][0x0] || ''.toLowerCase(); let left67 = live(words, jid3); if (helpers13.rfMuk(value198, "stop")) {
-    {
-        if (left67?.kind === "wordle")
-            return words.delete(jid3), reply3.reply("🛑 "["concat"](helpers13["tLtsH"](caps, LX["THE_WORD_WAS"]), '\x20*').concat(left67.secret, '*'));
-        return reply3.reply(helpers13.tLtsH(caps, LX.NO_WORDLE_RUNNING_HERE));
-    }
-} if (!left67 || left67.kind !== 'wordle') {
-    if (left67)
-        return reply3.reply("⚠️ ".concat(helpers13.tLtsH(caps, LX.ANOTHER_GAME_IS_RUNNING_HERE)));
-    return left67 = helpers13.legaT(put, words, jid3, { kind: "wordle", secret: helpers13.tLtsH(pick, WORDLE), rows: [] }), reply3.reply(''["concat"](helpers13["yRHcd"](head, LX["T_WORDLE"], '🟩'), '\x0a\x0a')["concat"](caps(LX["GUESS_THE_5_LETTER_WORD_2"]), "\n🟩 ")['concat'](caps(LX["RIGHT_SPOT"]), "   🟨 ")['concat'](helpers13['tLtsH'](caps, LX["WRONG_SPOT"]), "   ⬛ ")['concat'](caps(LX["NOT_IN_WORD"]), '\x0a\x0a')["concat"](reply3["prefix"], 'wordle\x20').concat(caps("<word>")));
-} if (!/^[a-z]{5}$/.test(value198))
-    return reply3.reply(''["concat"](helpers13["WLvlP"](caps, LX["SEND_A_5_LETTER_WORD"]), ':\x20').concat(reply3.prefix, 'wordle\x20crane')); left67["rows"].push(''["concat"](helpers13['yLEdp'](wordleRow, value198, left67["secret"]), '\x20\x20').concat(value198.toUpperCase())), left67.expires = helpers13.XpDJk(Date.now(), TTL); const text2 = left67['rows'].join('\x0a'); if (helpers13.rfMuk(value198, left67.secret))
-    return (words.delete(jid3), helpers13.GGgsc(addScore, jid3, helpers13.tLtsH(who, reply3), helpers13.gankE(nameOf, reply3), 3), reply3.reply(''["concat"](helpers13["Jahfj"](head, LX["T_WORDLE"], '🟩'), '\x0a\x0a')["concat"](text2, "\n\n🏆 ").concat(caps(__fmt(LX.SOLVED_IT_IN_6, { v1: helpers13.LOnGw(nameOf, reply3), v2: left67["rows"].length }))))); if (helpers13.JhfDO(left67["rows"].length, 6))
-    return words.delete(jid3), reply3.reply(''['concat'](helpers13['IIfUY'](head, LX["T_WORDLE"], '🟩'), '\x0a\x0a')['concat'](text2, "\n\n💀 ")["concat"](helpers13["tLtsH"](caps, LX["THE_WORD_WAS"]), '\x20*').concat(left67.secret, '*')); return reply3.reply(''['concat'](helpers13["TchQS"](head, LX['T_WORDLE'], '🟩'), '\x0a\x0a')["concat"](text2, '\x0a\x0a').concat(caps(helpers13.Jahfj(__fmt, LX.TRIES_LEFT, { v1: 6 - left67["rows"].length })))); });
-const HANGMAN_ART = ['', '😐', "😐\n |", "😐\n/|", "😐\n/|\\", "😐\n/|\\\n/", "💀\n/|\\\n/ \\"], hangView = value199 => ''["concat"](head(LX["T_HANGMAN"], '🪢'), "\n\n*").concat([...value199["word"]]["map"](item16 => value199["got"]["has"](item16) ? item16 : '_').join('\x20'), "*\n\n") + ''["concat"](caps(LX["W_WRONG"]), ':\x20')["concat"]([...value199["wrong"]]["join"]('\x20') || '—', '\x20\x20(')["concat"](value199["wrong"]["size"], "/6)\n").concat(HANGMAN_ART[value199["wrong"].size]);
-Cosmo({ pattern: "hangman", fromMe: mode, desc: () => LX.GUESS_THE_WORD_LETTER_BY, usage: ".hangman  |  .hangman <letter or word>", type: 'game' }, async (reply4) => { const helpers14 = { FQwvM: function (value200, value201, value202, value203) { return value200(value201, value202, value203); }, kNwoK: function (left68, right62) { return left68 === right62; }, HEluD: function (value204, value205) { return value204(value205); }, ocNPH: function (value206, value207, value208, value209) { return value206(value207, value208, value209); }, vccKw: "hangman", uqMWl: '<letter>', THUWY: "gamescores", PUTRU: function (value210, value211) { return value210(value211); }, rxSta: function (value212, value213, value214) { return value212(value213, value214); }, jqnuH: "stop", FSXmW: function (left69, right63) { return left69 === right63; }, PLRBq: "ryufT", AIMpQ: "XqaVN", VJYJF: function (value215, value216) { return value215(value216); }, OZAjL: function (left70, right64) { return left70 !== right64; }, tQtzp: function (value217, value218, value219, value220) { return value217(value218, value219, value220); }, EYpLw: function (value221, value222) { return value221(value222); }, LEsuG: function (left71, right65) { return left71 > right65; }, OAiOs: 'fvoOz', yMsKQ: "UxqWW", bMqGa: function (value223, value224, value225, value226, value227) { return value223(value224, value225, value226, value227); }, PzycN: function (value228, value229) { return value228(value229); }, DNNqo: function (left72, right66) { return left72 + right66; }, Uqiuh: "BAEzA", FOJRP: function (value230, value231) { return value230(value231); }, SBCsx: function (value232, value233) { return value232(value233); }, EYKng: function (left73, right67) { return left73 >= right67; } }, jid4 = reply4.jid, left74 = reply4["args"][0x0] || ''.toLowerCase(); let left75 = helpers14.rxSta(live, words, jid4); if (helpers14.kNwoK(left74, "stop")) {
-    if (helpers14.FSXmW(left75?.kind, "hangman")) {
-        return words.delete(jid4), reply4.reply('🛑\x20'["concat"](helpers14["PUTRU"](caps, LX["THE_WORD_WAS"]), '\x20*').concat(left75.word, '*'));
-    }
-    return reply4.reply(helpers14.VJYJF(caps, LX.NO_HANGMAN_RUNNING_HERE));
-} if (!left75 || helpers14.OZAjL(left75.kind, "hangman")) {
-    if (left75)
-        return reply4.reply("⚠️ ".concat(helpers14.PUTRU(caps, LX.ANOTHER_GAME_IS_RUNNING_HERE)));
-    return left75 = helpers14.tQtzp(put, words, jid4, { kind: "hangman", word: helpers14.EYpLw(pick, HANG), got: new Set(), wrong: new Set() }), reply4.reply(''["concat"](hangView(left75), '\x0a\x0a')["concat"](reply4['prefix'], "hangman ").concat(caps("<letter>")));
-} if (!/^[a-z]+$/.test(left74))
-    return reply4.reply(''.concat(helpers14.VJYJF(caps, LX.SEND_A_LETTER_OR_THE))); left75.expires = Date.now() + TTL; if (helpers14.LEsuG(left74.length, 1)) {
-    {
-        if (left74 === left75.word)
-            return words.delete(jid4), helpers14.bMqGa(addScore, jid4, who(reply4), nameOf(reply4), 3), reply4.reply("🏆 "["concat"](helpers14["VJYJF"](caps, __fmt(LX["NAME_GOT_IT"], { 'name': helpers14["PzycN"](nameOf, reply4) })), ": *").concat(left75.word, '*'));
-        left75["wrong"].add(helpers14.DNNqo(left74.slice(0, 1), '…'));
-    }
+  }
+  return sourceData.join("");
 }
-else {
-    if (left75["got"].has(left74) || left75["wrong"].has(left74)) {
-        return reply4.reply(helpers14.FOJRP(caps, LX.ALREADY_TRIED));
+Cosmo({
+  pattern: "wordle",
+  fromMe: mode,
+  desc: () => LX.GUESS_THE_5_LETTER_WORD,
+  usage: ".wordle  |  .wordle <word>",
+  type: "game"
+}, async (messageContext) => {
+  const chatJid = messageContext.jid, 
+    subcommand = messageContext.args[0] || "".toLowerCase();
+  let sourceData = live(words, chatJid);
+  if ((subcommand === "stop")) {
+    {
+      if (sourceData?.kind === "wordle")
+        return words.delete(chatJid), messageContext.reply("🛑 ".concat((caps(LX.THE_WORD_WAS)), " *").concat(sourceData.secret, "*"));
+      return messageContext.reply(caps(LX.NO_WORDLE_RUNNING_HERE));
+    }
+  }
+  if (!sourceData || sourceData.kind !== "wordle") {
+    if (sourceData)
+      return messageContext.reply("⚠️ ".concat(caps(LX.ANOTHER_GAME_IS_RUNNING_HERE)));
+    return sourceData = (put(words, chatJid, ({
+      kind: "wordle",
+      secret: pick(WORDLE),
+      rows: []
+    }))), messageContext.reply("".concat((head(LX.T_WORDLE, "🟩")), "\n\n")["concat"](caps(LX.GUESS_THE_5_LETTER_WORD_2), "\n🟩 ")["concat"](caps(LX.RIGHT_SPOT), "   🟨 ")["concat"]((caps(LX.WRONG_SPOT)), "   ⬛ ")["concat"](caps(LX.NOT_IN_WORD), "\n\n")["concat"](messageContext.prefix, "wordle ").concat(caps("<word>")));
+  }
+  if (!/^[a-z]{5}$/.test(subcommand))
+    return messageContext.reply("".concat((caps(LX.SEND_A_5_LETTER_WORD)), ": ").concat(messageContext.prefix, "wordle crane"));
+  sourceData.rows.push("".concat((wordleRow(subcommand, sourceData.secret)), "  ").concat(subcommand.toUpperCase())), sourceData.expires = (Date.now() + TTL);
+  const filePath = sourceData.rows.join("\n");
+  if ((subcommand === sourceData.secret))
+    return (words.delete(chatJid), (addScore(chatJid, (who(messageContext)), (nameOf(messageContext)), 3)), messageContext.reply("".concat((head(LX.T_WORDLE, "🟩")), "\n\n")["concat"](filePath, "\n\n🏆 ").concat(caps(__fmt(LX.SOLVED_IT_IN_6, { v1: nameOf(messageContext), v2: sourceData.rows.length })))));
+  if ((sourceData.rows.length >= 6))
+    return words.delete(chatJid), messageContext.reply("".concat((head(LX.T_WORDLE, "🟩")), "\n\n")["concat"](filePath, "\n\n💀 ")["concat"]((caps(LX.THE_WORD_WAS)), " *").concat(sourceData.secret, "*"));
+  return messageContext.reply("".concat((head(LX.T_WORDLE, "🟩")), "\n\n")["concat"](filePath, "\n\n").concat(caps(__fmt(LX.TRIES_LEFT, ({ v1: 6 - sourceData.rows.length })))));
+});
+const HANGMAN_ART = [
+  "",
+  "😐",
+  "😐\n |",
+  "😐\n/|",
+  "😐\n/|\\",
+  "😐\n/|\\\n/",
+  "💀\n/|\\\n/ \\"
+], 
+  hangView = input => "".concat(head(LX.T_HANGMAN, "🪢"), "\n\n*").concat([...input.word].map(input2 => input.got.has(input2) ? input2 : "_").join(" "), "*\n\n") + "".concat(caps(LX.W_WRONG), ": ").concat([...input.wrong].join(" ") || "—", "  (")["concat"](input.wrong.size, "/6)\n").concat(HANGMAN_ART[input.wrong.size]);
+Cosmo({
+  pattern: "hangman",
+  fromMe: mode,
+  desc: () => LX.GUESS_THE_WORD_LETTER_BY,
+  usage: ".hangman  |  .hangman <letter or word>",
+  type: "game"
+}, async (messageContext) => {
+  const chatJid = messageContext.jid, 
+    subcommand = messageContext.args[0] || "".toLowerCase();
+  let sourceData = live(words, chatJid);
+  if ((subcommand === "stop")) {
+    if ((sourceData?.kind === "hangman")) {
+      return words.delete(chatJid), messageContext.reply("🛑 ".concat((caps(LX.THE_WORD_WAS)), " *").concat(sourceData.word, "*"));
+    }
+    return messageContext.reply(caps(LX.NO_HANGMAN_RUNNING_HERE));
+  }
+  if (!sourceData || (sourceData.kind !== "hangman")) {
+    if (sourceData)
+      return messageContext.reply("⚠️ ".concat(caps(LX.ANOTHER_GAME_IS_RUNNING_HERE)));
+    return sourceData = (put(words, chatJid, ({
+      kind: "hangman",
+      word: pick(HANG),
+      got: new Set(),
+      wrong: new Set()
+    }))), messageContext.reply("".concat(hangView(sourceData), "\n\n").concat(messageContext.prefix, "hangman ").concat(caps("<letter>")));
+  }
+  if (!/^[a-z]+$/.test(subcommand))
+    return messageContext.reply("".concat(caps(LX.SEND_A_LETTER_OR_THE)));
+  sourceData.expires = Date.now() + TTL;
+  if ((subcommand.length > 1)) {
+    {
+      if (subcommand === sourceData.word)
+        return words.delete(chatJid), addScore(chatJid, who(messageContext), nameOf(messageContext), 3), messageContext.reply("🏆 ".concat((caps((__fmt(LX.NAME_GOT_IT, { "name": nameOf(messageContext) })))), ": *").concat(sourceData.word, "*"));
+      sourceData.wrong.add((subcommand.slice(0, 1) + "…"));
+    }
+  }
+  else {
+    if (sourceData.got.has(subcommand) || sourceData.wrong.has(subcommand)) {
+      return messageContext.reply(caps(LX.ALREADY_TRIED));
     }
     else {
-        if (left75['word'].includes(left74))
-            left75["got"].add(left74);
-        else
-            left75["wrong"].add(left74);
+      if (sourceData.word.includes(subcommand))
+        sourceData.got.add(subcommand);
+      else
+        sourceData.wrong.add(subcommand);
     }
-} if ([...left75["word"]].every(item17 => left75["got"].has(item17)))
-    return words.delete(jid4), helpers14.bMqGa(addScore, jid4, who(reply4), nameOf(reply4), 2), reply4.reply("🏆 "['concat'](helpers14["SBCsx"](caps, helpers14["rxSta"](__fmt, LX["NAME_GOT_IT"], { 'name': helpers14["HEluD"](nameOf, reply4) })), ": *").concat(left75.word, '*')); if (helpers14.EYKng(left75["wrong"].size, 6))
-    return words.delete(jid4), reply4.reply(''["concat"](hangView(left75), "\n\n💀 ")["concat"](helpers14["PzycN"](caps, LX["THE_WORD_WAS"]), '\x20*').concat(left75.word, '*')); return reply4.reply(hangView(left75)); });
-const TRIVIA = [["Which planet is known as the Red Planet?", ["Mars", 'Venus', 'Jupiter', 'Mercury'], 0], ["What is the capital of Japan?", ["Seoul", "Tokyo", "Beijing", "Bangkok"], 1], ["How many continents are there?", ['5', '6', '7', '8'], 2], ['Who\x20painted\x20the\x20Mona\x20Lisa?', ["Van Gogh", "Picasso", "Da Vinci", "Michelangelo"], 2], ['Which\x20is\x20the\x20largest\x20ocean?', ['Atlantic', 'Indian', 'Arctic', 'Pacific'], 3], ['What\x20is\x20H2O\x20commonly\x20called?', ["Water", "Salt", 'Oxygen', "Hydrogen"], 0], ["Which animal is the tallest?", ['Elephant', "Giraffe", "Horse", "Camel"], 1], ['What\x20is\x20the\x20national\x20animal\x20of\x20India?', ['Lion', 'Elephant', "Tiger", "Peacock"], 2], ['Who\x20wrote\x20the\x20play\x20Romeo\x20and\x20Juliet?', ["Dickens", 'Tagore', "Shakespeare", "Austen"], 2], ["Which gas do plants absorb?", ['Oxygen', "Nitrogen", 'Helium', 'Carbon\x20dioxide'], 3], ["What is the smallest prime number?", ['2', '1', '3', '5'], 0], ['Which\x20country\x20has\x20the\x20most\x20people?', ['USA', "India", "Indonesia", "Brazil"], 1], ["How many days are in a leap year?", ['364', "365", "366", "367"], 2], ['Which\x20metal\x20is\x20liquid\x20at\x20room\x20temperature?', ["Iron", 'Mercury', "Copper", "Lead"], 1], ['What\x20is\x20the\x20fastest\x20land\x20animal?', ["Lion", 'Horse', "Cheetah", "Leopard"], 2], ["Which is the longest river in India?", ["Ganga", 'Yamuna', "Godavari", 'Narmada'], 0], ['How\x20many\x20players\x20are\x20in\x20a\x20football\x20team\x20on\x20the\x20pitch?', ['9', '10', '11', '12'], 2], ["Which organ pumps blood?", ['Liver', "Heart", 'Lung', "Kidney"], 1], ["Who developed the theory of relativity?", ["Newton", "Einstein", "Galileo", "Tesla"], 1], ["What colour do you get mixing blue and yellow?", ["Green", "Purple", 'Orange', "Brown"], 0], ["Which is the capital of Kerala?", ["Kochi", "Kozhikode", "Thiruvananthapuram", "Thrissur"], 2], ["Which planet has the most prominent rings?", ["Mars", "Saturn", "Earth", "Neptune"], 1], ["How many minutes are in two hours?", ["100", "120", "150", "180"], 1], ["Which language is used to style web pages?", ["Python", "SQL", 'CSS', "Java"], 2]], LETTERS = ['a', 'b', 'c', 'd'];
-Cosmo({ pattern: "trivia", fromMe: mode, desc: () => LX.QUIZ_QUESTION_FIRST_CORRECT_ANSWER, usage: '.trivia\x20\x20(answer\x20with\x20a\x20/\x20b\x20/\x20c\x20/\x20d)', type: "game" }, async (jid5) => { const helpers15 = { WzElc: function (value234, value235) { return value234(value235); }, mhnla: function (left76, right68) { return left76 !== right68; }, GpAHC: "EmlnN", SWfVQ: function (left77, right69) { return left77 === right69; }, hXivQ: function (value236, value237) { return value236(value237); }, PiYLp: function (value238, value239, value240) { return value238(value239, value240); }, rNYEF: function (value241, value242, value243, value244) { return value241(value242, value243, value244); }, CMdeq: 'trivia', RNmBF: function (left78, right70) { return left78 + right70; } }, jid6 = jid5.jid; if (helpers15.PiYLp(live, words, jid6) || live(boards, jid6))
-    return jid5.reply("⚠️ ".concat(helpers15.WzElc(caps, LX.ANOTHER_GAME_IS_RUNNING_HERE))); const [item18, item19, item20] = pick(TRIVIA), value245 = shuffle(item19.map((item21, index2) => ({ o: item21, ok: index2 === item20 }))), value246 = LETTERS[value245.findIndex(value247 => value247.ok)], value248 = helpers15.rNYEF(put, words, jid6, { kind: "trivia", answer: value246, reveal: value245['find'](item22 => item22['ok']).o }); return value248.expires = helpers15.RNmBF(Date.now(), 30000), value248.timer = helpers15.PiYLp(setTimeout, () => { const options2 = { uNbJe: function (value249, value250) { return helpers15.WzElc(value249, value250); } }; {
-    const value251 = words.get(jid6);
-    helpers15.SWfVQ(value251, value248) && (words.delete(jid6), jid5["send"]('⏰\x20'["concat"](helpers15['hXivQ'](caps, LX['TIME_UP_ANSWER']), ": *")['concat'](value246, ")* ")["concat"](value248['reveal'])).catch(() => { }));
-} }, 30000), jid5.reply(''["concat"](helpers15["PiYLp"](head, LX["T_TRIVIA"], '🧠'), "\n\n*")["concat"](item18, '*\x0a\x0a')["concat"](value245["map"]((item23, index3) => ''['concat'](LETTERS[index3], ')\x20')['concat'](item23['o']))["join"]('\x0a'), '\x0a\x0a').concat(caps(LX.W_SEND), " a / b / c / d  •  30s")); }), Cosmo({ pattern: "mathrace", fromMe: mode, desc: () => LX.SOLVE_THE_SUM_FIRST_TO, usage: ".mathrace [easy|medium|hard]", type: 'game' }, async (args) => { const helpers16 = { aZkYa: function (value252, value253, value254, value255, value256) { return value252(value253, value254, value255, value256); }, yzvWV: function (value257, value258) { return value257(value258); }, twuFG: function (value259, value260, value261) { return value259(value260, value261); }, exlRs: function (value262, value263) { return value262(value263); }, pdLES: function (left79, right71) { return left79 === right71; }, VwOAk: function (value264, value265) { return value264(value265); }, gKsRs: function (value266, value267, value268) { return value266(value267, value268); }, rNlss: 'easy', ImeGp: "medium", riFcc: 'hard', JEOiR: function (left80, right72) { return left80 === right72; }, kKrHd: "KIUCj", mPbkp: "vXYwA", xzKnI: "KyuQX", YqJPu: function (left81, right73) { return left81 + right73; }, oArcq: function (left82, right74) { return left82 + right74; }, UkEZe: function (value269, value270, value271) { return value269(value270, value271); }, lpJDD: function (left83, right75) { return left83 * right75; }, yJvXC: function (left84, right76) { return left84 !== right76; }, AVPEd: 'ToHyA', gtYmx: function (value272, value273, value274) { return value272(value273, value274); }, wdLIc: function (value275, value276, value277, value278) { return value275(value276, value277, value278); }, rJzVG: "math", nMRTH: function (value279, value280, value281) { return value279(value280, value281); }, VeucP: function (value282, value283, value284) { return value282(value283, value284); }, ZaiQL: function (value285, value286) { return value285(value286); } }, jid7 = args.jid; if (live(words, jid7) || helpers16.gKsRs(live, boards, jid7))
-    return args.reply("⚠️ ".concat(helpers16.exlRs(caps, LX.ANOTHER_GAME_IS_RUNNING_HERE))); const value287 = ["easy", "medium", "hard"].includes(args["args"][0x0] || ''.toLowerCase()) ? args["args"][0x0].toLowerCase() : "easy"; let left85, left86; if (helpers16.pdLES(value287, "easy")) {
+  }
+  if ([...sourceData.word].every(chatJid57 => sourceData.got.has(chatJid57)))
+    return words.delete(chatJid), addScore(chatJid, who(messageContext), nameOf(messageContext), 2), messageContext.reply("🏆 ".concat((caps(((__fmt(LX.NAME_GOT_IT, ({ "name": nameOf(messageContext) })))))), ": *").concat(sourceData.word, "*"));
+  if ((sourceData.wrong.size >= 6))
+    return words.delete(chatJid), messageContext.reply("".concat(hangView(sourceData), "\n\n💀 ").concat((caps(LX.THE_WORD_WAS)), " *").concat(sourceData.word, "*"));
+  return messageContext.reply(hangView(sourceData));
+});
+const TRIVIA = [
+  ["Which planet is known as the Red Planet?", ["Mars", "Venus", "Jupiter", "Mercury"], 0],
+  ["What is the capital of Japan?", ["Seoul", "Tokyo", "Beijing", "Bangkok"], 1],
+  ["How many continents are there?", ["5", "6", "7", "8"], 2],
+  ["Who painted the Mona Lisa?", ["Van Gogh", "Picasso", "Da Vinci", "Michelangelo"], 2],
+  ["Which is the largest ocean?", ["Atlantic", "Indian", "Arctic", "Pacific"], 3],
+  ["What is H2O commonly called?", ["Water", "Salt", "Oxygen", "Hydrogen"], 0],
+  ["Which animal is the tallest?", ["Elephant", "Giraffe", "Horse", "Camel"], 1],
+  ["What is the national animal of India?", ["Lion", "Elephant", "Tiger", "Peacock"], 2],
+  ["Who wrote the play Romeo and Juliet?", ["Dickens", "Tagore", "Shakespeare", "Austen"], 2],
+  ["Which gas do plants absorb?", ["Oxygen", "Nitrogen", "Helium", "Carbon dioxide"], 3],
+  ["What is the smallest prime number?", ["2", "1", "3", "5"], 0],
+  ["Which country has the most people?", ["USA", "India", "Indonesia", "Brazil"], 1],
+  ["How many days are in a leap year?", ["364", "365", "366", "367"], 2],
+  ["Which metal is liquid at room temperature?", ["Iron", "Mercury", "Copper", "Lead"], 1],
+  ["What is the fastest land animal?", ["Lion", "Horse", "Cheetah", "Leopard"], 2],
+  ["Which is the longest river in India?", ["Ganga", "Yamuna", "Godavari", "Narmada"], 0],
+  ["How many players are in a football team on the pitch?", ["9", "10", "11", "12"], 2],
+  ["Which organ pumps blood?", ["Liver", "Heart", "Lung", "Kidney"], 1],
+  ["Who developed the theory of relativity?", ["Newton", "Einstein", "Galileo", "Tesla"], 1],
+  ["What colour do you get mixing blue and yellow?", ["Green", "Purple", "Orange", "Brown"], 0],
+  ["Which is the capital of Kerala?", ["Kochi", "Kozhikode", "Thiruvananthapuram", "Thrissur"], 2],
+  ["Which planet has the most prominent rings?", ["Mars", "Saturn", "Earth", "Neptune"], 1],
+  ["How many minutes are in two hours?", ["100", "120", "150", "180"], 1],
+  ["Which language is used to style web pages?", ["Python", "SQL", "CSS", "Java"], 2]
+], 
+  LETTERS = ["a", "b", "c", "d"];
+Cosmo({
+  pattern: "trivia",
+  fromMe: mode,
+  desc: () => LX.QUIZ_QUESTION_FIRST_CORRECT_ANSWER,
+  usage: ".trivia  (answer with a / b / c / d)",
+  type: "game"
+}, async (messageContext) => {
+  const chatJid = messageContext.jid;
+  if (live(words, chatJid) || live(boards, chatJid))
+    return messageContext.reply("⚠️ ".concat(caps(LX.ANOTHER_GAME_IS_RUNNING_HERE)));
+  const [sourceData, items, sourceData2] = pick(TRIVIA), 
+    items2 = shuffle(items.map((chatJid67, chatJid68) => ({ o: chatJid67, ok: chatJid68 === sourceData2 }))), 
+    answer = LETTERS[items2.findIndex(response => response.ok)], 
+    sourceData3 = put(words, chatJid, ({
+    kind: "trivia",
+    answer,
+    reveal: items2.find(response => response.ok).o
+  }));
+  return sourceData3.expires = (Date.now() + 30000), sourceData3.timer = (setTimeout((() => {
     {
-        const right77 = rint(5, 50), value288 = helpers16.twuFG(rint, 5, 50);
-        if (helpers16.twuFG(rint, 0, 1)) {
-            left85 = ''["concat"](right77, " + ").concat(value288), left86 = helpers16.YqJPu(right77, value288);
-        }
-        else
-            left85 = ''["concat"](helpers16["oArcq"](right77, value288), '\x20−\x20').concat(value288), left86 = right77;
+      const storedValue2 = words.get(chatJid);
+      (storedValue2 === sourceData3) && (words.delete(chatJid), messageContext.send("⏰ ".concat((caps(LX.TIME_UP_ANSWER)), ": *")["concat"](answer, ")* ")["concat"](sourceData3.reveal)).catch(() => { }));
     }
-}
-else {
-    if (helpers16.JEOiR(value287, "medium")) {
-        const value289 = rint(3, 15), value290 = helpers16.UkEZe(rint, 3, 15);
-        left85 = ''["concat"](value289, " × ").concat(value290), left86 = helpers16.lpJDD(value289, value290);
+  }), 30000)), messageContext.reply("".concat((head(LX.T_TRIVIA, "🧠")), "\n\n*")["concat"](sourceData, "*\n\n")["concat"](items2.map((chatJid71, chatJid72) => "".concat(LETTERS[chatJid72], ") ").concat(chatJid71.o))["join"]("\n"), "\n\n").concat(caps(LX.W_SEND), " a / b / c / d  •  30s"));
+}), Cosmo({
+  pattern: "mathrace",
+  fromMe: mode,
+  desc: () => LX.SOLVE_THE_SUM_FIRST_TO,
+  usage: ".mathrace [easy|medium|hard]",
+  type: "game"
+}, async (args) => {
+  const chatJid = args.jid;
+  if (live(words, chatJid) || live(boards, chatJid))
+    return args.reply("⚠️ ".concat(caps(LX.ANOTHER_GAME_IS_RUNNING_HERE)));
+  const subcommand = ["easy", "medium", "hard"].includes(args.args[0] || "".toLowerCase()) ? args.args[0].toLowerCase() : "easy";
+  let sourceData, 
+    sourceData2;
+  if ((subcommand === "easy")) {
+    {
+      const sourceData3 = rint(5, 50), 
+        sourceData4 = rint(5, 50);
+      if (rint(0, 1)) {
+        sourceData = "".concat(sourceData3, " + ").concat(sourceData4), sourceData2 = (sourceData3 + sourceData4);
+      }
+      else
+        sourceData = "".concat((sourceData3 + sourceData4), " − ").concat(sourceData4), sourceData2 = sourceData3;
+    }
+  }
+  else {
+    if ((subcommand === "medium")) {
+      const sourceData5 = rint(3, 15), 
+        sourceData6 = rint(3, 15);
+      sourceData = "".concat(sourceData5, " × ").concat(sourceData6), sourceData2 = (sourceData5 * sourceData6);
     }
     else {
-        {
-            const left87 = helpers16.gtYmx(rint, 11, 40), right78 = rint(11, 40), right79 = rint(2, 9);
-            left85 = '('['concat'](left87, '\x20×\x20')["concat"](right78, ')\x20+\x20').concat(right79), left86 = left87 * right78 + right79;
-        }
+      {
+        const sourceData7 = rint(11, 40), 
+          sourceData8 = rint(11, 40), 
+          sourceData9 = rint(2, 9);
+        sourceData = "(".concat(sourceData7, " × ").concat(sourceData8, ") + ").concat(sourceData9), sourceData2 = sourceData7 * sourceData8 + sourceData9;
+      }
     }
-} const value291 = helpers16.wdLIc(put, words, jid7, { kind: "math", answer: helpers16.yzvWV(String, left86) }); return value291.expires = helpers16.YqJPu(Date.now(), 30000), value291.timer = helpers16.nMRTH(setTimeout, () => { helpers16.pdLES(words.get(jid7), value291) && (words.delete(jid7), args['send']('⏰\x20'["concat"](helpers16["VwOAk"](caps, LX["TIME_UP_ANSWER"]), ": *")["concat"](left86, '*')).catch(() => { })); }, 30000), args.reply(''["concat"](helpers16["VeucP"](head, LX["T_MATH_RACE"], '➗'), '\x20(')["concat"](value287, ')\x0a\x0a*')['concat'](left85, '\x20=\x20?*\x0a\x0a').concat(helpers16.ZaiQL(caps, LX.FIRST_CORRECT_NUMBER_WINS), '\x20•\x2030s')); });
-async function quickListener(jid8, value292) { const helpers17 = { okndb: function (left88, right80) { return left88 !== right80; }, rRvuw: "trivia", yzwxQ: "math", VtxYz: function (value293, value294, value295, value296, value297) { return value293(value294, value295, value296, value297); }, cmpqa: function (value298, value299) { return value298(value299); }, NldGq: function (value300, value301) { return value300(value301); } }, value302 = live(words, jid8.jid); if (!value302 || helpers17.okndb(value302.kind, "trivia") && helpers17.okndb(value302.kind, "math"))
-    return false; const text3 = value292["trim"]().toLowerCase(); if (value302.kind === "trivia" ? !LETTERS.includes(text3) : !/^-?\d+$/.test(text3))
-    return false; if (helpers17.okndb(text3, value302.answer))
-    return false; return clearTimeout(value302.timer), words.delete(jid8.jid), helpers17.VtxYz(addScore, jid8.jid, helpers17.cmpqa(who, jid8), helpers17.cmpqa(nameOf, jid8), 1), await jid8.reply("🏆 "["concat"](helpers17["NldGq"](caps, __fmt(LX["NAME_IS_CORRECT"], { 'name': helpers17["cmpqa"](nameOf, jid8) }))).concat(value302.reveal ? ':\x20*'.concat(value302.reveal, '*') : '', "  +1")), true; }
-Cosmo({ pattern: "rps", fromMe: mode, desc: () => LX.ROCK_PAPER_SCISSORS_AGAINST_THE, usage: ".rps <rock|paper|scissors>", type: "game" }, async (jid9) => { const helpers18 = { qiUaN: "rock", CklRn: "paper", DyCPG: "scissors", NCgkp: function (value303, value304, value305) { return value303(value304, value305); }, lCamd: function (value306, value307) { return value306(value307); }, MsARv: function (left89, right81) { return left89 === right81; }, UjrhC: function (value308, value309) { return value308(value309); }, ODXvL: function (value310, value311) { return value310(value311); }, pUvLU: function (left90, right82) { return left90 === right82; }, vAFOP: function (value312, value313, value314, value315, value316) { return value312(value313, value314, value315, value316); }, bCCKN: function (value317, value318) { return value317(value318); }, goncr: function (value319, value320) { return value319(value320); }, uZrHz: function (value321, value322, value323) { return value321(value322, value323); } }, options3 = { r: "rock", rock: "rock", p: "paper", paper: "paper", s: "scissors", scissors: "scissors" }, value324 = options3[jid9['args'][0x0] || ''.toLowerCase()]; if (!value324)
-    return jid9.reply(helpers18.NCgkp(__fmt, LX.RPS_ROCK_PAPER_SCISSORS, { v1: caps(LX.W_USAGE), v2: jid9.prefix })); const value325 = helpers18.lCamd(pick, ["rock", "paper", "scissors"]), options4 = { rock: '🪨', paper: '📄', scissors: '✂️' }, options5 = { rock: "scissors", paper: "rock", scissors: "paper" }, value326 = helpers18.MsARv(value324, value325) ? "🤝 ".concat(caps(LX.W_DRAW)) : helpers18.MsARv(options5[value324], value325) ? "🏆 ".concat(helpers18.UjrhC(caps, LX.W_YOU_WIN)) : "💀 ".concat(helpers18.ODXvL(caps, LX.W_I_WIN)); if (helpers18.pUvLU(options5[value324], value325))
-    helpers18.vAFOP(addScore, jid9.jid, helpers18.bCCKN(who, jid9), helpers18.goncr(nameOf, jid9), 1); return jid9.reply(''["concat"](helpers18["uZrHz"](head, LX["T_RPS"], '✊'), '\x0a\x0a')["concat"](options4[value324], '\x20')["concat"](helpers18["bCCKN"](caps, LX["W_YOU"]), '\x20\x20')["concat"](helpers18["lCamd"](caps, LX["W_VS"]), '\x20\x20')["concat"](options4[value325], '\x20')['concat'](helpers18["goncr"](caps, LX["W_ME"]), '\x0a\x0a').concat(value326)); }), Cosmo({ pattern: "dice", fromMe: mode, desc: () => LX.ROLL_DICE, usage: ".dice [1-5]", type: "game" }, async (args2) => { const options6 = { FyNKn: function (value327, value328, value329) { return value327(value328, value329); } }, value330 = Math.min(Math.max(options6.FyNKn(parseInt, args2.args[0], 10) || 1, 1), 5), items7 = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'], items8 = Array.from({ length: value330 }, () => rint(1, 6)); return args2.reply(''['concat'](options6["FyNKn"](head, LX['T_DICE'], '🎲'), '\x0a\x0a')["concat"](items8['map'](item24 => items7[item24 - 0x1])["join"]('\x20'), '\x0a')["concat"](caps(LX["W_TOTAL"]), ": *").concat(items8.reduce((left91, right83) => left91 + right83, 0), '*')); }), Cosmo({ pattern: "flip", fromMe: mode, desc: () => LX.FLIP_DESC, type: 'game' }, async (reply5) => reply5.reply(''["concat"](head(LX["T_COIN"], '🪙'), '\x0a\x0a').concat(rint(0, 1) ? "🟡 ".concat(caps(LX.W_HEADS)) : '⚪\x20'.concat(caps(LX.W_TAILS))))), Cosmo({ pattern: "slots", fromMe: mode, desc: () => LX.SPIN_THE_SLOT_MACHINE, type: "game" }, async (jid10) => { const helpers19 = { UnsBA: "7️⃣", AxnVn: function (value331, value332) { return value331(value332); }, JDzlG: function (value333, value334) { return value333(value334); }, JYYZL: function (left92, right84) { return left92 === right84; }, Nfbbj: function (value335, value336) { return value335(value336); }, OitYP: function (left93, right85) { return left93 === right85; }, LHRyk: function (value337, value338) { return value337(value338); }, pPLnx: function (value339, value340, value341) { return value339(value340, value341); }, RZvVT: " | " }, items9 = ['🍒', '🍋', '🍉', '⭐', '🔔', "7️⃣"], items10 = [helpers19.AxnVn(pick, items9), helpers19.AxnVn(pick, items9), helpers19.JDzlG(pick, items9)], size = new Set(items10).size, value342 = size === 1 ? helpers19.JYYZL(items10[0], "7️⃣") ? "💎 ".concat(helpers19.Nfbbj(caps, LX.W_JACKPOT)) : "🔥 ".concat(helpers19.Nfbbj(caps, LX.THREE_OF_A_KIND)) : helpers19.JYYZL(size, 2) ? '✨\x20'.concat(helpers19.AxnVn(caps, LX.W_SO_CLOSE)) : helpers19.AxnVn(caps, LX.NO_MATCH_SPIN_AGAIN); if (helpers19.OitYP(size, 1))
-    addScore(jid10.jid, helpers19.LHRyk(who, jid10), nameOf(jid10), items10[0] === "7️⃣" ? 5 : 2); return jid10.reply(''["concat"](helpers19["pPLnx"](head, LX["T_SLOTS"], '🎰'), "\n\n| ")["concat"](items10["join"](" | "), " |\n\n").concat(value342)); }), Cosmo({ pattern: "8ball", fromMe: mode, desc: () => LX.ASK_THE_MAGIC_8_BALL, usage: '.8ball\x20<question>', type: "game" }, async (body) => { const helpers20 = { vKrfZ: function (value343, value344) { return value343(value344); }, gjStb: "Yes, definitely.", RpRRg: "It is certain.", Dejqz: "Most likely.", TYZFI: "Ask again later.", DxzPD: "Cannot predict now.", aunbZ: "Do not count on it.", FjZTN: 'My\x20sources\x20say\x20no.', DDxYf: "Very doubtful.", ayCmx: "Without a doubt.", ZzeOL: function (value345, value346, value347) { return value345(value346, value347); }, gICQb: function (value348, value349) { return value348(value349); } }; if (!body.body)
-    return body.reply(__fmt(LX.T_8BALL_WILL_I_PASS, { v1: helpers20.vKrfZ(caps, LX.W_USAGE), v2: body.prefix })); const items11 = ["Yes, definitely.", "It is certain.", "Most likely.", "Looks good.", "Ask again later.", "Cannot predict now.", "Do not count on it.", "My sources say no.", "Very doubtful.", "Without a doubt."]; return body.reply(''['concat'](helpers20["ZzeOL"](head, LX["T_8_BALL"], '🎱'), '\x0a\x0a')['concat'](helpers20['vKrfZ'](caps, body["body"]["slice"](0x0, 0x78)), '\x0a➤\x20*').concat(helpers20.gICQb(pick, items11), '*')); }), Cosmo({ pattern: "top", fromMe: mode, desc: () => LX.GAME_LEADERBOARD_OF_THIS_CHAT, type: "game" }, async (jid11) => { const options7 = { HqGSE: function (value350, value351, value352) { return value350(value351, value352); } }, value353 = dbController.read("gamescores", {})[jid11.jid] || {}, items12 = Object["values"](value353)["sort"]((value354, value355) => value355["points"] - value354["points"]).slice(0, 10); if (!items12.length)
-    return jid11.reply('🏆\x20'.concat(caps(LX.NO_SCORES_YET_PLAY_A))); const items13 = ['🥇', '🥈', '🥉']; return jid11.reply(''["concat"](options7["HqGSE"](head, LX['T_LEADERBOARD'], '🏆'), '\x0a\x0a').concat(items12["map"]((item25, index4) => ''["concat"](items13[index4] || ''["concat"](index4 + 0x1, '.'), '\x20')["concat"](item25["name"], '\x20—\x20*')['concat'](item25["points"], '*')).join('\x0a'))); }), Cosmo({ pattern: "endgame", fromMe: mode, desc: () => LX.STOP_THE_GAME_RUNNING_IN, type: "game" }, async (jid12) => { const helpers21 = { RWXwS: function (value356, value357, value358) { return value356(value357, value358); }, XHFKa: function (value359, value360) { return value359(value360); }, jomHz: function (value361, value362) { return value361(value362); } }, value363 = helpers21.RWXwS(live, boards, jid12.jid) || live(words, jid12.jid); if (!value363)
-    return jid12.reply(helpers21.XHFKa(caps, LX.NO_GAME_RUNNING_HERE)); const right86 = helpers21.XHFKa(who, jid12), value364 = value363["players"]?.some(item26 => item26.id === right86); if (value363.players && !value364 && !await helpers21.RWXwS(isOwner, jid12.sock, jid12.msg))
-    return jid12.reply(caps(LX.ONLY_A_PLAYER_CAN_STOP)); return helpers21.XHFKa(clearTimeout, value363.timer), boards.delete(jid12.jid), words.delete(jid12.jid), jid12.reply('🛑\x20'.concat(helpers21.jomHz(caps, LX.GAME_STOPPED))); }), Cosmo({ on: "message" }, async (sock2, value365) => { const helpers22 = { hbhaj: function (left94, right87) { return left94 > right87; }, BRLXz: function (left95, right88) { return left95 === right88; }, TqPdq: "private", IgaEY: function (value366, value367, value368) { return value366(value367, value368); }, VgiMM: function (value369, value370, value371) { return value369(value370, value371); }, NedaX: function (value372, value373, value374) { return value372(value373, value374); } }; if (!value365 || helpers22.hbhaj(value365.length, 12))
-    return; if (helpers22.BRLXz(config.MODE, "private") && !await helpers22.IgaEY(isOwner, sock2.sock, sock2.msg))
-    return; if (await helpers22.VgiMM(boardListener, sock2, value365))
-    return; await helpers22.NedaX(quickListener, sock2, value365); });
+  }
+  const sourceData10 = (put(words, chatJid, ({ kind: "math", answer: String(sourceData2) })));
+  return sourceData10.expires = (Date.now() + 30000), sourceData10.timer = (setTimeout((() => {
+    (words.get(chatJid) === sourceData10) && (words.delete(chatJid), args.send("⏰ ".concat((caps(LX.TIME_UP_ANSWER)), ": *")["concat"](sourceData2, "*")).catch(() => { }));
+  }), 30000)), args.reply("".concat((head(LX.T_MATH_RACE, "➗")), " (")["concat"](subcommand, ")\n\n*")["concat"](sourceData, " = ?*\n\n").concat(caps(LX.FIRST_CORRECT_NUMBER_WINS), " • 30s"));
+});
+async function quickListener(input, text) {
+  const sourceData = live(words, input.jid);
+  if (!sourceData || (sourceData.kind !== "trivia") && (sourceData.kind !== "math"))
+    return false;
+  const normalizedText = text.trim().toLowerCase();
+  if (sourceData.kind === "trivia" ? !LETTERS.includes(normalizedText) : !/^-?\d+$/.test(normalizedText))
+    return false;
+  if ((normalizedText !== sourceData.answer))
+    return false;
+  return clearTimeout(sourceData.timer), words.delete(input.jid), (addScore(input.jid, (who(input)), (nameOf(input)), 1)), await input.reply("🏆 ".concat((caps((__fmt(LX.NAME_IS_CORRECT, { "name": nameOf(input) }))))).concat(sourceData.reveal ? ": *".concat(sourceData.reveal, "*") : "", "  +1")), true;
+}
+Cosmo({
+  pattern: "rps",
+  fromMe: mode,
+  desc: () => LX.ROCK_PAPER_SCISSORS_AGAINST_THE,
+  usage: ".rps <rock|paper|scissors>",
+  type: "game"
+}, async (messageContext) => {
+  const options = {
+    r: "rock",
+    rock: "rock",
+    p: "paper",
+    paper: "paper",
+    s: "scissors",
+    scissors: "scissors"
+  }, 
+    subcommand = options[messageContext.args[0] || "".toLowerCase()];
+  if (!subcommand)
+    return messageContext.reply(__fmt(LX.RPS_ROCK_PAPER_SCISSORS, ({ v1: caps(LX.W_USAGE), v2: messageContext.prefix })));
+  const sourceData = pick((["rock", "paper", "scissors"])), 
+    options2 = {
+    rock: "🪨",
+    paper: "📄",
+    scissors: "✂️"
+  }, 
+    options3 = {
+    rock: "scissors",
+    paper: "rock",
+    scissors: "paper"
+  }, 
+    sourceData2 = (subcommand === sourceData) ? "🤝 ".concat(caps(LX.W_DRAW)) : (options3[subcommand] === sourceData) ? "🏆 ".concat(caps(LX.W_YOU_WIN)) : "💀 ".concat(caps(LX.W_I_WIN));
+  if ((options3[subcommand] === sourceData))
+    (addScore(messageContext.jid, (who(messageContext)), (nameOf(messageContext)), 1));
+  return messageContext.reply("".concat((head(LX.T_RPS, "✊")), "\n\n")["concat"](options2[subcommand], " ")["concat"]((caps(LX.W_YOU)), "  ")["concat"]((caps(LX.W_VS)), "  ")["concat"](options2[sourceData], " ")["concat"]((caps(LX.W_ME)), "\n\n").concat(sourceData2));
+}), Cosmo({
+  pattern: "dice",
+  fromMe: mode,
+  desc: () => LX.ROLL_DICE,
+  usage: ".dice [1-5]",
+  type: "game"
+}, async (messageContext) => {
+  const length = Math.min(Math.max(parseInt(messageContext.args[0], 10) || 1, 1), 5), 
+    plugins = [
+    "⚀",
+    "⚁",
+    "⚂",
+    "⚃",
+    "⚄",
+    "⚅"
+  ], 
+    items = Array.from({ length }, () => rint(1, 6));
+  return messageContext.reply("".concat((head(LX.T_DICE, "🎲")), "\n\n")["concat"](items.map(item => plugins[item - 1]).join(" "), "\n")["concat"](caps(LX.W_TOTAL), ": *").concat(items.reduce((input, chatJid87) => input + chatJid87, 0), "*"));
+}), Cosmo({
+  pattern: "flip",
+  fromMe: mode,
+  desc: () => LX.FLIP_DESC,
+  type: "game"
+}, async (messageContext) => messageContext.reply("".concat(head(LX.T_COIN, "🪙"), "\n\n").concat(rint(0, 1) ? "🟡 ".concat(caps(LX.W_HEADS)) : "⚪ ".concat(caps(LX.W_TAILS))))), Cosmo({
+  pattern: "slots",
+  fromMe: mode,
+  desc: () => LX.SPIN_THE_SLOT_MACHINE,
+  type: "game"
+}, async (messageContext) => {
+  const plugins = [
+    "🍒",
+    "🍋",
+    "🍉",
+    "⭐",
+    "🔔",
+    "7️⃣"
+  ], 
+    plugins2 = [pick(plugins), pick(plugins), pick(plugins)], 
+    size = new Set(plugins2).size, 
+    sourceData = size === 1 ? (plugins2[0] === "7️⃣") ? "💎 ".concat(caps(LX.W_JACKPOT)) : "🔥 ".concat(caps(LX.THREE_OF_A_KIND)) : (size === 2) ? "✨ ".concat(caps(LX.W_SO_CLOSE)) : caps(LX.NO_MATCH_SPIN_AGAIN);
+  if ((size === 1))
+    addScore(messageContext.jid, who(messageContext), nameOf(messageContext), plugins2[0] === "7️⃣" ? 5 : 2);
+  return messageContext.reply("".concat((head(LX.T_SLOTS, "🎰")), "\n\n| ")["concat"](plugins2.join(" | "), " |\n\n").concat(sourceData));
+}), Cosmo({
+  pattern: "8ball",
+  fromMe: mode,
+  desc: () => LX.ASK_THE_MAGIC_8_BALL,
+  usage: ".8ball <question>",
+  type: "game"
+}, async (body) => {
+  if (!body.body)
+    return body.reply(__fmt(LX.T_8BALL_WILL_I_PASS, { v1: caps(LX.W_USAGE), v2: body.prefix }));
+  const plugins = [
+    "Yes, definitely.",
+    "It is certain.",
+    "Most likely.",
+    "Looks good.",
+    "Ask again later.",
+    "Cannot predict now.",
+    "Do not count on it.",
+    "My sources say no.",
+    "Very doubtful.",
+    "Without a doubt."
+  ];
+  return body.reply("".concat((head(LX.T_8_BALL, "🎱")), "\n\n")["concat"]((caps((body.body.slice(0, 120)))), "\n➤ *").concat(pick(plugins), "*"));
+}), Cosmo({
+  pattern: "top",
+  fromMe: mode,
+  desc: () => LX.GAME_LEADERBOARD_OF_THIS_CHAT,
+  type: "game"
+}, async (chatJid88) => {
+  const sourceData = dbController.read("gamescores", {})[chatJid88.jid] || {}, 
+    items = Object.values(sourceData).sort((chatJid92, chatJid93) => chatJid93.points - chatJid92.points).slice(0, 10);
+  if (!items.length)
+    return chatJid88.reply("🏆 ".concat(caps(LX.NO_SCORES_YET_PLAY_A)));
+  const plugins = ["🥇", "🥈", "🥉"];
+  return chatJid88.reply("".concat((head(LX.T_LEADERBOARD, "🏆")), "\n\n").concat(items.map((pluginCommand, chatJid94) => "".concat(plugins[chatJid94] || "".concat(chatJid94 + 1, "."), " ").concat(pluginCommand.name, " — *")["concat"](pluginCommand.points, "*")).join("\n")));
+}), Cosmo({
+  pattern: "endgame",
+  fromMe: mode,
+  desc: () => LX.STOP_THE_GAME_RUNNING_IN,
+  type: "game"
+}, async (chatJid95) => {
+  const sourceData = live(boards, chatJid95.jid) || live(words, chatJid95.jid);
+  if (!sourceData)
+    return chatJid95.reply(caps(LX.NO_GAME_RUNNING_HERE));
+  const sourceData2 = who(chatJid95), 
+    sourceData3 = sourceData.players?.some(chatJid103 => chatJid103.id === sourceData2);
+  if (sourceData.players && !sourceData3 && !await isOwner(chatJid95.sock, chatJid95.msg))
+    return chatJid95.reply(caps(LX.ONLY_A_PLAYER_CAN_STOP));
+  return clearTimeout(sourceData.timer), boards.delete(chatJid95.jid), words.delete(chatJid95.jid), chatJid95.reply("🛑 ".concat(caps(LX.GAME_STOPPED)));
+}), Cosmo({ on: "message" }, async (message, match) => {
+  if (!match || (match.length > 12))
+    return;
+  if ((config.MODE === "private") && !await isOwner(message.sock, message.msg))
+    return;
+  if (await boardListener(message, match))
+    return;
+  await quickListener(message, match);
+});
